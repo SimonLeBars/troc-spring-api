@@ -1,34 +1,5 @@
 # Sujets bonus : l'environnement Spring
 
-Spring ne s'arrête pas aux notions des TP. Ce fichier propose, pour chaque séance, des sujets **qui ne sont pas vus en cours** : des outils de l'écosystème que vous croiserez en entreprise, dans la continuité de ce que la séance vient de montrer. Votre groupe les explore **seul**, dans le projet de groupe, à partir de la documentation.
-
-## Sujets bonus ou bonus de TP ?
-
-| | Bonus de TP | Sujets bonus |
-|---|---|---|
-| Où ? | à la fin de chaque support de TP | ce fichier |
-| Quoi ? | le concept du TP, poussé plus loin | un outil ou une notion **nouvelle**, absente du cours |
-| Guidage | étapes, syntaxes et indices | une idée d'application et des liens, rien de plus |
-| Quand ? | dès le TP terminé | quand votre groupe le décide, en particulier en séance 5 |
-
-Deux bonus de TP sortent de l'écosystème Spring, et le disent : **Lombok** (TP 2) et **MapStruct** (TP 4). Ils sont guidés comme les autres bonus de TP.
-
-## Comment s'y prendre
-
-- **Un sujet, une branche** (`git switch -c bonus/actuator`) : si le sujet n'aboutit pas, le projet n'en souffre pas. Mergez quand l'application démarre et que les routes existantes répondent comme avant.
-- **Un binôme par sujet** suffit, puis présentez-le aux deux autres : chacun doit pouvoir l'expliquer.
-- **Commencez par les tutoriels**, puis la documentation. Chaque sujet propose d'abord des tutoriels : courts, avec un exemple complet, souvent sur [Baeldung](https://www.baeldung.com/) (en anglais, comme presque toutes les ressources Spring). La documentation officielle vient ensuite, pour les détails et les options.
-- **Vérifiez la version de Spring Boot du tutoriel.** La plupart sont écrits pour Spring Boot 3 ; en cas de doute, c'est la documentation de Spring Boot 4.1 qui fait foi. Depuis la version 4, chaque fonctionnalité a son propre starter (`spring-boot-starter-flyway`, `spring-boot-starter-restclient`…), et une bibliothèque seule (`flyway-core`) ne suffit plus à déclencher la configuration automatique.
-- **Notez dans `JOURNAL.md`** ce que vous avez choisi, pourquoi, et ce qui a coincé, comme pour un TP.
-
-## Notation
-
-Les sujets bonus sont **valorisables, jamais obligatoires** : un groupe qui n'en fait aucun n'est pas pénalisé. Pour compter, un sujet doit être présenté dans vos choix techniques et justifié dans `JOURNAL.md` : pourquoi cet outil, ce qu'il a changé dans le projet, et ce que vous auriez fait sans lui. Un sujet bien compris et bien argumenté vaut mieux que trois ajoutés sans savoir les expliquer.
-
-Les TP passent avant : un sujet bonus ne remplace pas une liste de vérification non cochée.
-
----
-
 ## Séance 1 — Le démarrage d'une application Spring Boot
 
 ### DevTools : redémarrer à chaque modification
