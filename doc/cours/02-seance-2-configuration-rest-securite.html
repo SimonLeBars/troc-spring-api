@@ -237,8 +237,8 @@
     <h3>Au programme</h3>
     <ul>
       <li><b>01 · Externaliser la configuration</b> <span>valeurs en dur, fichier, @Value, sources</span><span class="dur">10 min</span></li>
-      <li><b>02 · REST : vos réflexes, en Spring</b> <span>rappel express, annotations, codes de statut</span><span class="dur">10 min</span></li>
-      <li><b>03 · Vers les trocs</b> <span>proposer un troc, objet de requête (DTO) ≠ entité</span><span class="dur">5 min</span></li>
+      <li><b>02 · REST : vos réflexes, en Spring</b> <span>rappel express, annotations, codes de statut, DTO ≠ entité</span><span class="dur">12 min</span></li>
+      <li><b>03 · Vers les trocs</b> <span>proposer un troc, un statut en enum</span><span class="dur">3 min</span></li>
       <li><b>04 · Qui appelle l'API&nbsp;?</b> <span>authentification, 401 et 403, jeton JWT</span><span class="dur">10 min</span></li>
       <li class="hl"><b>Puis · TP 2 à 5</b> <span>users et items, configuration, proposer un troc, sécuriser l'API</span></li>
       <li><b>Fin de séance · Checkpoint</b> <span>bilan collectif et journal de bord</span></li>
@@ -275,8 +275,8 @@
     <h3>Une règle métier enfouie dans le code</h3>
     <div class="win">
       <div class="winbar">item/ItemService.java</div>
-<pre><span class="kw">public</span> Item create(Item item) {
-<span class="bad">    <span class="kw">if</span> (items.countByOwnerId(item.getOwnerId()) &gt;= 20) {</span>
+<pre><span class="kw">public</span> Item create(ItemRequest request) {
+<span class="bad">    <span class="kw">if</span> (items.countByOwnerId(request.ownerId()) &gt;= 20) {</span>
         <span class="kw">throw new</span> IllegalStateException(<span class="kw">"Trop d'objets"</span>);
     }
     <span class="kw">return</span> items.save(item);
@@ -366,8 +366,8 @@ server.port=8080
         <span class="kw">this</span>.maxPerUser = maxPerUser;
     }
 
-    <span class="kw">public</span> Item create(Item item) {
-        <span class="kw">if</span> (items.countByOwnerId(item.getOwnerId()) &gt;= maxPerUser) { ... }</pre>
+    <span class="kw">public</span> Item create(ItemRequest request) {
+        <span class="kw">if</span> (items.countByOwnerId(request.ownerId()) &gt;= maxPerUser) { ... }</pre>
     </div>
     <div class="caption"><b>${clé:défaut}</b> : la valeur vient du fichier, 20 si la clé est absente. Spring convertit le texte en <b>int</b> tout seul.</div>
     <div class="pageno">07</div>
@@ -450,7 +450,7 @@ server.port=8080
 
   <!-- ============ 10 · SECTION 02 ============ -->
   <section class="slide s-section">
-    <div class="tag">PARTIE 02 · 10 MIN</div>
+    <div class="tag">PARTIE 02 · 12 MIN</div>
     <div class="num">02</div>
     <div>
       <h2>REST : vos réflexes, en Spring</h2>
@@ -458,6 +458,7 @@ server.port=8080
         <div>Rappel express</div>
         <div>Chemin, paramètres, corps : les annotations</div>
         <div>Choisir son code de statut</div>
+        <div>Ce que le client envoie ≠ ce que le serveur garde</div>
         <div>Ça ne marche pas : lire la réponse</div>
       </div>
     </div>
@@ -508,14 +509,14 @@ server.port=8080
     }
 
     <span class="an">@PostMapping</span>                                         <span class="cm">// POST /items + JSON</span>
-    <span class="kw">public</span> Item create(<span class="an">@RequestBody</span> Item item) { <span class="kw">return</span> itemService.create(item); }
+    <span class="kw">public</span> Item create(<span class="an">@RequestBody</span> ItemRequest request) { <span class="kw">return</span> itemService.create(request); }
 }</pre>
     </div>
     <div class="caption">Le nom du paramètre Java fait le lien : <b>{id}</b> ↔ <b>Long id</b>, <b>?ownerId=</b> ↔ <b>Long ownerId</b>.</div>
     <div class="pageno">12</div>
   </section>
   <aside class="notes">
-    <p>Le verbe et le chemin se déclarent avec @GetMapping, @PostMapping, @PutMapping, @DeleteMapping. @RequestBody a déjà été vu en séance 1 sur POST /users : les nouveautés sont @PathVariable et @RequestParam.</p>
+    <p>Le verbe et le chemin se déclarent avec @GetMapping, @PostMapping, @PutMapping, @DeleteMapping. @RequestBody a déjà été vu en séance 1 sur POST /users : les nouveautés sont @PathVariable et @RequestParam. ItemRequest, l'objet reçu par @RequestBody, est présenté deux diapos plus loin.</p>
     <p>@RequestMapping sur la classe évite de répéter /items sur chaque méthode. Proposer aux groupes de faire la même chose sur UserController.</p>
     <p>Par défaut, un @RequestParam est obligatoire : sans required = false, GET /items sans paramètre renverrait 400.</p>
     <p>Si on appelle GET /items/abc, Spring ne peut pas convertir «&nbsp;abc&nbsp;» en Long : réponse 400 automatique, sans une ligne de code.</p>
@@ -529,8 +530,8 @@ server.port=8080
     <div class="win">
       <div class="winbar">user/UserController.java · user/UserService.java</div>
 <pre style="font-size:12px;line-height:1.5;padding:14px 22px"><span class="an">@PostMapping</span>                                                 <span class="cm">// UserController</span>
-<span class="kw">public</span> ResponseEntity&lt;User&gt; create(<span class="an">@RequestBody</span> User user) {
-    User saved = userService.create(user);
+<span class="kw">public</span> ResponseEntity&lt;User&gt; create(<span class="an">@RequestBody</span> UserRequest request) {
+    User saved = userService.create(request);
 <span class="good">    <span class="kw">return</span> ResponseEntity.created(URI.create(<span class="kw">"/users/"</span> + saved.getId()))   <span class="cm">// 201 + Location</span></span>
                          .body(saved);
 }
@@ -554,7 +555,55 @@ server.port=8080
     <p>Pour vérifier les codes : votre collection Bruno (une requête par route), ou curl -i (sans -i, curl n'affiche ni le code ni les en-têtes).</p>
   </aside>
 
-  <!-- ============ 14 · PIÈGES ============ -->
+  <!-- ============ 14 · REQUÊTE ≠ ENTITÉ ============ -->
+  <section class="slide s-code compare">
+    <div class="bar"></div>
+    <div class="tag">02 · DTO ET ENTITÉ</div>
+    <h3>Ce que le client envoie ≠ ce que le serveur garde</h3>
+    <div class="cols">
+      <div class="col">
+        <div class="label">LE DTO · CE QUE LE CLIENT CHOISIT</div>
+        <div class="win">
+          <div class="winbar">item/ItemRequest.java · ItemController.java</div>
+<pre><span class="kw">public record</span> ItemRequest(
+    String name,
+    <span class="kw">int</span> quantity,
+    Long ownerId
+) { }                     <span class="cm">// pas d'id</span>
+
+<span class="cm">// dans ItemController</span>
+<span class="an">@PostMapping</span>
+<span class="kw">public</span> ResponseEntity&lt;Item&gt; create(
+    <span class="an">@RequestBody</span> ItemRequest request)</pre>
+        </div>
+      </div>
+      <div class="col">
+        <div class="label">L'ENTITÉ · CONSTRUITE PAR LE SERVICE</div>
+        <div class="win">
+          <div class="winbar">item/ItemService.java</div>
+<pre><span class="kw">public</span> Item create(ItemRequest request) {
+  <span class="cm">// ... vérifications : 400, 404</span>
+<span class="good">  Item item = <span class="kw">new</span> Item();  <span class="cm">// id null : attribué</span></span>
+<span class="good">                           <span class="cm">// par le repository</span></span>
+  item.setName(request.name());
+  item.setQuantity(request.quantity());
+  item.setOwnerId(request.ownerId());
+  <span class="kw">return</span> items.save(item);
+}</pre>
+        </div>
+      </div>
+    </div>
+    <div class="caption">Le client ne choisit pas l'<b>id</b> : un objet de requête dédié, ou <b>DTO</b> (Data Transfer Object), l'en empêche. Une clé JSON inconnue est ignorée.</div>
+    <div class="pageno">14</div>
+  </section>
+  <aside class="notes">
+    <p>Si le contrôleur recevait directement un Item (ou un User), un client pourrait envoyer "id": 1 et écraser une donnée existante : c'est l'expérimentation du TP 2 (Pirate écrase Alice), une faille appelée mass assignment.</p>
+    <p>DTO = Data Transfer Object : un objet qui ne sert qu'à transporter des données entre le client et le serveur, sans logique. C'est le terme du TP 2 et de la fiche 4 ; au TP 4, ProposeTradeRequest suit le même modèle ; au TP 5, un DTO de réponse (UserResponse) évitera de renvoyer le haché du mot de passe.</p>
+    <p>Le record est idéal pour un DTO : immuable, court, et Jackson sait le remplir à partir du JSON. Accesseurs sans get : request.name().</p>
+    <p>Pour un PUT, le service part de l'objet existant (findById) et modifie ses champs : ce qui n'est pas dans la requête est conservé.</p>
+  </aside>
+
+  <!-- ============ 15 · PIÈGES ============ -->
   <section class="slide s-content">
     <div class="bar"></div>
     <div class="tag">02 · PIÈGES COURANTS</div>
@@ -563,10 +612,10 @@ server.port=8080
       <li><b>415 Unsupported Media Type</b> <span>en-tête Content-Type: application/json oublié</span></li>
       <li><b>400 Bad Request</b> <span>JSON mal formé, ou /items/abc au lieu d'un nombre</span></li>
       <li><b>405 Method Not Allowed</b> <span>bon chemin, mauvais verbe : méthode non mappée</span></li>
-      <li><b>Un champ arrive à null</b> <span>nom JSON ≠ nom Java, ou setter manquant</span></li>
+      <li><b>Un champ arrive à null</b> <span>clé JSON ≠ nom du composant du record : ignorée sans erreur</span></li>
       <li><b>Un champ manque en sortie</b> <span>getter manquant : seul ce qui est exposé est converti</span></li>
     </ul>
-    <div class="pageno">14</div>
+    <div class="pageno">15</div>
   </section>
   <aside class="notes">
     <p>Message à faire passer : le code de statut est le premier outil de diagnostic. Lire le code avant de relire son propre code.</p>
@@ -575,24 +624,24 @@ server.port=8080
     <p>Penser aussi à la console de l'application : Spring y journalise la raison précise d'un 400.</p>
   </aside>
 
-  <!-- ============ 15 · SECTION 03 ============ -->
+  <!-- ============ 16 · SECTION 03 ============ -->
   <section class="slide s-section">
-    <div class="tag">PARTIE 03 · 5 MIN</div>
+    <div class="tag">PARTIE 03 · 3 MIN</div>
     <div class="num">03</div>
     <div>
       <h2>Vers les trocs</h2>
       <div class="list">
         <div>Proposer un troc</div>
-        <div>Objet de requête (DTO) ≠ entité</div>
+        <div>Un statut : une enum</div>
       </div>
     </div>
-    <div class="pageno">15</div>
+    <div class="pageno">16</div>
   </section>
   <aside class="notes">
-    <p>Transition vers le TP 4, présentée dès maintenant puisqu'il n'y a pas de checkpoint entre les TP. Garder cette partie sous 5 minutes : le détail est dans le support de TP.</p>
+    <p>Transition vers le TP 4, présentée dès maintenant puisqu'il n'y a pas de checkpoint entre les TP. Garder cette partie sous 3 minutes : le détail est dans le support de TP.</p>
   </aside>
 
-  <!-- ============ 16 · PROPOSER UN TROC ============ -->
+  <!-- ============ 17 · PROPOSER UN TROC ============ -->
   <section class="slide s-diagram">
     <div class="bar"></div>
     <div class="tag">03 · OBJECTIF DU TP 4</div>
@@ -634,69 +683,14 @@ server.port=8080
       <text class="t tm" x="0" y="282">la double validation et la mise à jour des stocks : séance 3, avec les transactions</text>
       <text class="t tm" x="0" y="312" font-size="12.5">* max-pending : nombre maximum de trocs en attente par proposeur, réglé par troc.trade.max-pending (partie 01)</text>
     </svg>
-    <div class="pageno">16</div>
+    <div class="pageno">17</div>
   </section>
   <aside class="notes">
     <p>On retrouve le Trade de la diapo fil rouge de la séance 1, mais seulement sa première étape : «&nbsp;Proposé&nbsp;».</p>
     <p>Chaque vérification qui échoue produit un code de statut différent. Pour le stock insuffisant, le code est laissé au choix des groupes (400, 409 ou 422) : c'est un choix technique à justifier, exactement ce qui est évalué.</p>
     <p>Le TP ajoute deux vérifications en 400 qui ne figurent pas sur le schéma : troquer avec soi-même, quantités ≤ 0.</p>
+    <p>Le corps est reçu dans un ProposeTradeRequest, comme ItemRequest en partie 02 : ni id ni statut. Le statut est une enum TradeStatus (PROPOSED pour l'instant) : une faute de frappe ne compile pas, et seul le service le fait évoluer. L'expérimentation du TP 4 montre ce que coûte un statut en String.</p>
     <p>proposerId dans le corps : faute d'authentification, le client se déclare lui-même. C'est le point de départ de la partie 04 et du TP 5.</p>
-  </aside>
-
-  <!-- ============ 17 · REQUÊTE ≠ ENTITÉ ============ -->
-  <section class="slide s-code compare">
-    <div class="bar"></div>
-    <div class="tag">03 · DTO ET ENTITÉ</div>
-    <h3>Ce que le client envoie ≠ ce que le serveur garde</h3>
-    <div class="cols">
-      <div class="col">
-        <div class="label">LE DTO · CE QUE LE CLIENT CHOISIT</div>
-        <div class="win">
-          <div class="winbar">trade/ProposeTradeRequest.java</div>
-<pre><span class="kw">public record</span> ProposeTradeRequest(
-    Long proposerId,
-    Long offeredItemId,
-    <span class="kw">int</span> offeredQuantity,
-    Long recipientId,
-    Long requestedItemId,
-    <span class="kw">int</span> requestedQuantity
-) { }
-
-<span class="cm">// dans TradeController</span>
-<span class="an">@PostMapping</span>
-<span class="kw">public</span> ResponseEntity&lt;Trade&gt; propose(
-    <span class="an">@RequestBody</span> ProposeTradeRequest request)</pre>
-        </div>
-      </div>
-      <div class="col">
-        <div class="label">L'ENTITÉ · CE QUE LE SERVEUR DÉCIDE</div>
-        <div class="win">
-          <div class="winbar">trade/Trade.java</div>
-<pre><span class="kw">public class</span> Trade {
-<span class="good">  <span class="kw">private</span> Long id;            <span class="cm">// attribué ici</span></span>
-<span class="good">  <span class="kw">private</span> TradeStatus status; <span class="cm">// PROPOSED</span></span>
-  <span class="kw">private</span> Long proposerId;
-  <span class="kw">private</span> Long offeredItemId;
-  <span class="kw">private int</span> offeredQuantity;
-  <span class="cm">// ... idem côté destinataire</span>
-}
-
-<span class="kw">public enum</span> TradeStatus {
-  PROPOSED  <span class="cm">// la suite en séance 3</span>
-}
-
-</pre>
-        </div>
-      </div>
-    </div>
-    <div class="caption">Le client ne choisit ni l'<b>id</b> ni le <b>statut</b> : un objet de requête dédié, ou <b>DTO</b> (Data Transfer Object), l'en empêche.</div>
-    <div class="pageno">17</div>
-  </section>
-  <aside class="notes">
-    <p>Si on recevait directement un Trade, un client pourrait envoyer "status": "EXECUTED" et sauter toutes les règles métier.</p>
-    <p>DTO = Data Transfer Object : un objet qui ne sert qu'à transporter des données entre le client et le serveur, sans logique. C'est le terme du TP 4 et de la fiche 4 ; au TP 5, un DTO de réponse (UserResponse) évitera de renvoyer le haché du mot de passe.</p>
-    <p>Le record est idéal pour un DTO : immuable, court, et Jackson sait le remplir à partir du JSON.</p>
-    <p>Le service reçoit la requête et construit le Trade lui-même, après ses vérifications.</p>
   </aside>
 
   <!-- ============ 18 · SECTION 04 ============ -->
@@ -995,7 +989,7 @@ curl -X POST localhost:8080/auth/token \
     <div class="grid four">
       <div class="card">
         <div class="k">TP 2 · API REST</div>
-        <div class="v">CRUD complet sur /users et /items (en mémoire), avec les bons codes.</div>
+        <div class="v">CRUD complet sur /users et /items (en mémoire), avec les bons codes et des objets de requête.</div>
       </div>
       <div class="card">
         <div class="k">TP 3 · CONFIGURATION</div>
@@ -1003,7 +997,7 @@ curl -X POST localhost:8080/auth/token \
       </div>
       <div class="card">
         <div class="k">TP 4 · PROPOSER UN TROC</div>
-        <div class="v">POST /trades reçu dans un DTO, sa consultation, et max-pending dans TradeProperties.</div>
+        <div class="v">POST /trades et ses règles, un statut en enum, la consultation, et max-pending dans TradeProperties.</div>
       </div>
       <div class="card">
         <div class="k">TP 5 · SÉCURITÉ</div>
@@ -1039,7 +1033,7 @@ curl -X POST localhost:8080/auth/token \
       </div>
       <div class="card">
         <div class="k">DTO ≠ ENTITÉ</div>
-        <div class="v">Le client envoie un DTO (un record dédié) ; l'id et le statut restent au serveur.</div>
+        <div class="v">Le client envoie un DTO (un record dédié, dès le TP 2) ; l'id et le statut restent au serveur.</div>
       </div>
       <div class="card">
         <div class="k">QUI APPELLE&nbsp;?</div>

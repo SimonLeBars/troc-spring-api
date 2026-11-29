@@ -30,9 +30,9 @@
 |---|---|---|---|
 | — | Initialisation du projet | `../tp/00-initialisation.md` | 1 |
 | 1 | Inversion de contrôle et injection de dépendances | `../tp/01-tp1-injection-dependances.md` | 1 |
-| 2 | API REST : verbes, chemins, codes de statut | `../tp/02-tp2-api-rest.md` | 2 |
+| 2 | API REST : verbes, chemins, codes de statut, objets de requête | `../tp/02-tp2-api-rest.md` | 2 |
 | 3 | Configuration externalisée | `../tp/03-tp3-configuration.md` | 2 |
-| 4 | DTO et règles métier : proposer un troc | `../tp/04-tp4-dto-proposer-troc.md` | 2 |
+| 4 | Règles métier et enum : proposer un troc | `../tp/04-tp4-regles-metier-proposer-troc.md` | 2 |
 | 5 | Sécurité : authentification par jeton (Spring Security, JWT) | `../tp/05-tp5-securite-authentification.md` | 2 |
 | 6 | Persistance : H2 et Spring Data JDBC | `../tp/06-tp6-persistance.md` | 3 |
 | 7 | Transactions : accepter un troc | `../tp/07-tp7-transactions.md` | 3 |
@@ -87,15 +87,15 @@ Toute la théorie (y compris la transition vers les trocs et la sécurité) est 
 
 **Jalon de fin de séance : TP 2 à 5.** Le TP 5 est un prérequis de la séance 3 : à terminer entre les séances si besoin. Les groupes de 4 se répartissent les TP (TP 3 et TP 5 en parallèle du TP 4, voir le schéma des dépendances dans `doc/tp/00-organisation-des-tp.md`).
 
-- **Théorie (35 min)** : configuration externalisée (~10 min, la vraie nouveauté) : `application.properties`/`yml`, `@Value`/`@ConfigurationProperties`, priorité des sources. Puis REST en Spring (~10 min) : une diapo de rappel REST (verbes, codes, URLs, 400 vs 409), `@PathVariable`/`@RequestParam`/`@RequestBody`, `ResponseEntity`/`@ResponseStatus`/`ResponseStatusException`, et les pièges REST/JSON courants (415, 400, 405, champ à `null`) pour que les groupes se débloquent seuls. Puis vers les trocs (~5 min) : objectif du TP 4 (`POST /trades`), requête ≠ entité. Puis la sécurité (~10 min) : le problème (Mallory), 401 et 403, le mécanisme du jeton, pourquoi un jeton plutôt que Basic ou une session, anatomie d'un JWT, objectif du TP 5.
-- **TP 2 — API REST** : endpoints CRUD (users, objets) sur données en mémoire, moins guidés qu'en séance 1 (table de correspondance « vous connaissez → en Spring », solutions repliées). Expérimentation : jouer le client (codes renvoyés, ressource inconnue en `200`, `id` imposé par le client).
+- **Théorie (35 min)** : configuration externalisée (~10 min, la vraie nouveauté) : `application.properties`/`yml`, `@Value`/`@ConfigurationProperties`, priorité des sources. Puis REST en Spring (~12 min) : une diapo de rappel REST (verbes, codes, URLs, 400 vs 409), `@PathVariable`/`@RequestParam`/`@RequestBody`, `ResponseEntity`/`@ResponseStatus`/`ResponseStatusException`, requête (DTO) ≠ entité, et les pièges REST/JSON courants (415, 400, 405, champ à `null`) pour que les groupes se débloquent seuls. Puis vers les trocs (~3 min) : objectif du TP 4 (`POST /trades`), statut en `enum`. Puis la sécurité (~10 min) : le problème (Mallory), 401 et 403, le mécanisme du jeton, pourquoi un jeton plutôt que Basic ou une session, anatomie d'un JWT, objectif du TP 5.
+- **TP 2 — API REST** : endpoints CRUD (users, objets) sur données en mémoire, moins guidés qu'en séance 1 (table de correspondance « vous connaissez → en Spring », solutions repliées). Objets de requête (records `UserRequest`, `ItemRequest`) dès les `POST`/`PUT`. Expérimentation : jouer le client (codes renvoyés, ressource inconnue en `200`, `id` imposé par le client : *mass assignment*, corrigé par un objet de requête).
 - **TP 3 — Configuration** : `troc.item.max-per-user` via `@ConfigurationProperties`, priorité des sources. Expérimentation : valeur en dur vs `--server.port` sur le `.jar`.
-- **TP 4 — DTO et règles métier** : proposer/consulter un troc (sans persistance ni double validation). Expérimentation : *mass assignment* sur une entité reçue telle quelle.
+- **TP 4 — Règles métier et enum** : proposer/consulter un troc (sans persistance ni double validation). Expérimentation : un statut en `String` (faute de frappe acceptée en silence) contre une `enum` (`400`, erreur de compilation).
 - **TP 5 — Sécurité** (`../tp/05-tp5-securite-authentification.md`), sur données en mémoire : inscription avec mot de passe haché (BCrypt), `POST /auth/token` qui délivre un JWT (HS256), Bearer exigé partout ailleurs, le proposeur lu dans le jeton (`proposerId` disparaît du corps de `POST /trades`), `PUT`/`DELETE /users/{id}` limités à son propre compte (`403` sinon). Expérimentation : jouer Mallory (proposer un troc au nom de Bob, modifier ou supprimer son compte), ajouter le starter seul (`401` partout), hacher un mot de passe, lire et falsifier un JWT. Bonus : rôle ADMIN, chacun ses objets, mes trocs. Lecture approfondie : l'annexe `../cours/05-annexe-spring-security.html`.
 - **Bilan de fin de séance (checkpoint)** : synthèse, blocages rencontrés, 5 min de journal de bord.
 - **Bonus** : gestion d'erreurs globale (`@RestControllerAdvice`) ; validation des entrées (`@Valid`) ; profils. Le temps gagné sur les rappels REST doit permettre à la plupart des groupes d'atteindre au moins le premier. Ils restent en bonus (pas dans le noyau) : les supports des séances 3 et 4 et le code de référence s'appuient sur `ResponseStatusException`, et `@Valid` demande une dépendance supplémentaire.
 
-Supports : `../cours/02-seance-2-configuration-rest-securite.html`, `../tp/02-tp2-api-rest.md`, `../tp/03-tp3-configuration.md`, `../tp/04-tp4-dto-proposer-troc.md`, `../tp/05-tp5-securite-authentification.md`.
+Supports : `../cours/02-seance-2-configuration-rest-securite.html`, `../tp/02-tp2-api-rest.md`, `../tp/03-tp3-configuration.md`, `../tp/04-tp4-regles-metier-proposer-troc.md`, `../tp/05-tp5-securite-authentification.md`.
 
 ### À faire avant la session
 - [x] Rédiger le support de TP (externalisation + endpoints CRUD + troc)

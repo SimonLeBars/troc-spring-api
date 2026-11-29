@@ -1,4 +1,4 @@
-# TP 2 — Une API REST : verbes, chemins, codes de statut
+# TP 2 — Une API REST : verbes, chemins, codes de statut, objets de requête
 
 > Rythme indicatif : séance 2. Point de départ : la mise en place du TP 1 terminée (`GET` et `POST /users` répondent). Peut avancer en parallèle du TP 3.
 
@@ -6,11 +6,14 @@
 
 Vous avez déjà écrit des API REST : ce TP ne réexplique ni les verbes, ni les codes de statut, ni la conception des URL. Il montre **comment on l'écrit en Spring**, et il est volontairement moins guidé que le TP 1 (pas de code complet, seulement des syntaxes).
 
-Trois rappels qui serviront tout au long du cours :
+Quatre rappels qui serviront tout au long du cours :
 
 - le client d'une API est un programme, pas un humain : c'est le **code de statut** qu'il teste pour décider quoi faire ;
 - **`400` ou `409` ?** `400` si la requête est invalide en elle-même (quantité négative), `409` si elle est valide mais que **l'état actuel des données** s'y oppose (limite atteinte). Ce choix fait partie des choix techniques à justifier à l'évaluation ;
-- **un `500` n'est jamais un choix** : c'est une exception non prévue, donc un bug à corriger.
+- **un `500` n'est jamais un choix** : c'est une exception non prévue, donc un bug à corriger ;
+- **ce que le client envoie n'est pas ce que le serveur enregistre**. On sépare :
+  - **l'objet de requête** (souvent appelé *DTO*, *Data Transfer Object*) : ce que le client a le **droit** de choisir, et rien d'autre ;
+  - **l'entité** (`User`, `Item`) : ce que le serveur enregistre, construite par le **service**, après ses vérifications.
 
 Besoin de rafraîchir la mémoire ? [MDN — Codes de statut HTTP](https://developer.mozilla.org/fr/docs/Web/HTTP/Status), [MDN — Méthodes HTTP](https://developer.mozilla.org/fr/docs/Web/HTTP/Methods), [Microsoft — Conception d'API web RESTful](https://learn.microsoft.com/fr-fr/azure/architecture/best-practices/api-design).
 
@@ -23,6 +26,7 @@ Besoin de rafraîchir la mémoire ? [MDN — Codes de statut HTTP](https://devel
 - Quelle différence entre `400`, `404` et `409` ? Entre `200`, `201` et `204` ?
 - Quand une information doit-elle aller dans le chemin (`/items/7`), dans un paramètre (`/items?ownerId=7`), dans le corps de la requête ?
 - Pourquoi un serveur ne doit-il pas laisser le client choisir l'`id` d'une ressource qu'il crée ?
+- Que risque-t-on à recevoir directement une entité dans un `@RequestBody` ? Que fait Jackson d'une clé JSON qui n'existe pas dans la classe cible ?
 
 Dans cette partie, vous jouez le rôle du développeur d'une application mobile qui consomme votre API, et vous regardez ce qu'elle lui répond **vraiment**. Le code temporaire va dans le package `fr.cours.troc.sandbox.rest`.
 
@@ -88,12 +92,44 @@ Relancez, créez Alice, puis envoyez `GET /sandbox/users/42` (une nouvelle requ�
 
 Créez Alice et Bob, puis envoyez `POST /users` avec le corps `{"id": 1, "name": "Pirate"}`. Listez les utilisateurs.
 
-Alice a disparu, remplacée par Pirate : le repository a vu un `id` déjà rempli et a écrasé l'utilisateur existant. Un client malveillant (ou simplement maladroit) peut écraser n'importe quelle donnée.
+Alice a disparu, remplacée par Pirate : le contrôleur reçoit l'entité `User` telle que le client l'a écrite, le repository y a vu un `id` déjà rempli et a écrasé l'utilisateur existant. Un client malveillant (ou simplement maladroit) peut écraser n'importe quelle donnée.
+
+### Étape 5 — Un objet de requête
+
+Créez un record qui ne contient **que** ce que le client a le droit de choisir, et une route qui construit elle-même l'utilisateur :
+
+```java
+package fr.cours.troc.sandbox.rest;
+
+public record NewUserRequest(String name) {
+}
+```
+
+```java
+// dans NaiveUserController
+@PostMapping("/sandbox/users")
+public User create(@RequestBody NewUserRequest request) {
+    User user = new User();          // id null : le repository l'attribuera
+    user.setName(request.name());    // seul champ que le client choisit
+    return users.save(user);
+}
+```
+
+Relancez, créez Alice et Bob, puis envoyez le même corps `{"id": 1, "name": "Pirate"}` vers `POST /sandbox/users`. Listez les utilisateurs.
+
+<details>
+<summary>Ce que vous devriez observer</summary>
+
+Pirate est créé avec un **nouvel** `id`, et Alice est intacte. La clé `id` est **ignorée** : elle n'existe pas dans `NewUserRequest`, Jackson ne sait pas où la mettre. Le client ne peut plus que demander ; c'est le serveur qui décide.
+
+</details>
 
 ### Ce qu'il faut retenir
 
 - Le **code de statut** est la première chose que lit le client. Une API qui renvoie `200` et un corps vide pour une ressource inconnue l'oblige à deviner.
 - C'est le **serveur** qui décide des identifiants, jamais le client.
+- Recevoir une entité dans un `@RequestBody`, c'est laisser le client écrire **tous** ses champs, y compris ceux qui portent des règles (identifiant, propriétaire, statut…). C'est une faille classique, appelée *mass assignment*.
+- L'objet de requête documente aussi le contrat de la route : ses champs sont exactement ce que le client doit envoyer.
 
 **Supprimez le package `fr.cours.troc.sandbox`.**
 
@@ -118,10 +154,18 @@ Tous les endpoints de ce tableau répondent, avec le bon code :
 | `PUT` | `/items/{id}` | modifier un objet | `200` | `400`, `404` |
 | `DELETE` | `/items/{id}` | supprimer un objet | `204` | `404` inconnu |
 
+Les `POST` et les `PUT` reçoivent un **objet de requête**, jamais l'entité :
+
+| Classe | Package | Composants | Utilisée par |
+|---|---|---|---|
+| `UserRequest` | `fr.cours.troc.user` | `name` | `POST /users`, `PUT /users/{id}` |
+| `ItemRequest` | `fr.cours.troc.item` | `name`, `quantity`, `ownerId` | `POST /items`, `PUT /items/{id}` |
+
 Règles :
 
-- l'`id` envoyé par le client à la création est **ignoré** : c'est le repository qui l'attribue ;
+- l'`id` ne fait pas partie de l'objet de requête : à la création, c'est le repository qui l'attribue, même si le client en envoie un ;
 - un `PUT` prend l'`id` dans le **chemin**, les données dans le **corps** ;
+- c'est le **service** qui construit ou modifie l'entité, à partir de l'objet de requête ;
 - le message d'erreur (« Utilisateur 42 introuvable ») apparaît dans le corps de la réponse ;
 - les décisions métier (`404`, `400`) sont prises dans les **services**, pas dans les contrôleurs.
 
@@ -161,9 +205,32 @@ public class UserController {
 |---|---|---|---|
 | désigne **une** ressource précise | le chemin | `@PathVariable Long id` (lié à `{id}` par le nom) | `GET /items/7` |
 | filtre ou affine une liste | un paramètre | `@RequestParam(required = false) Long ownerId` | `GET /items?ownerId=42` |
-| contient les données à enregistrer | le corps | `@RequestBody Item item` | `POST /items` + JSON |
+| contient les données à enregistrer | le corps | `@RequestBody ItemRequest request` | `POST /items` + JSON |
 
 Par défaut, un `@RequestParam` est **obligatoire** : sans `required = false`, `GET /items` sans paramètre répondrait `400`. Absent, il vaut `null`.
+
+#### Un objet de requête : un `record`
+
+```java
+public record UneRequete(Long unId, int uneQuantite) {
+}
+```
+
+Un [record](https://dev.java/learn/records/) est idéal pour une requête : court, immuable (personne ne la modifie une fois reçue), et Jackson sait le remplir à partir du JSON. Les clés JSON qui ne correspondent à aucun composant (`"id"`) sont ignorées. On lit ses valeurs avec les accesseurs générés, **sans** `get` : `request.unId()`, `request.uneQuantite()`.
+
+Dans un record, un composant `int` absent du JSON fait échouer la lecture (`400`) ; un `Long` absent vaut `null`.
+
+Le service reçoit l'objet de requête et construit l'entité lui-même :
+
+```java
+public Item create(ItemRequest request) {
+    // … vérifications sur request.quantity(), request.ownerId()…
+    Item item = new Item();          // id null : le repository l'attribue
+    item.setName(request.name());
+    …
+    return items.save(item);
+}
+```
 
 #### « Peut-être absent » : `Optional`
 
@@ -215,6 +282,7 @@ Nommez les méthodes de recherche `findByOwnerId`, `countByOwnerId`… : au TP 6
 ### Indices
 
 - Une méthode `findById` dans chaque service, qui lève le `404`, peut être réutilisée par `update` et `delete` (« l'utilisateur existe-t-il ? »).
+- Pour `update`, partez de l'entité **existante** (celle que renvoie `findById`) et modifiez ses champs, plutôt que d'en construire une nouvelle : les champs que la requête ne contient pas sont ainsi conservés. Ce sera indispensable au TP 5, quand `User` aura un mot de passe.
 - Les vérifications communes à `create` et `update` d'un objet peuvent aller dans une méthode privée.
 - `ItemService` vérifiait déjà le propriétaire avec une `IllegalArgumentException` : quel code HTTP Spring renvoie-t-il pour cette exception ? Remplacez-la.
 - Pour supprimer, ajoutez `deleteById` à l'interface du repository **et** à toutes ses implémentations.
@@ -226,6 +294,7 @@ Dans Bruno, créez une requête pour chaque endpoint, dans des dossiers **Utilis
 - [ ] Chaque ligne du tableau des objectifs répond avec le bon code, y compris les cas d'erreur.
 - [ ] `POST /users` renvoie un en-tête `Location: /users/{id}` (onglet **Headers** de la réponse dans Bruno).
 - [ ] `{"id": 1, "name": "Pirate"}` envoyé en `POST /users` crée un **nouvel** utilisateur, sans écraser Alice.
+- [ ] Aucun `@RequestBody` ne reçoit une entité : seulement `UserRequest` ou `ItemRequest`.
 - [ ] `GET /users/42` répond `404`, avec le message dans le corps.
 - [ ] `GET /items` (sans paramètre) et `GET /items?ownerId=1` répondent tous les deux.
 - [ ] Aucun contrôleur ne contient de `if` sur les données : les règles sont dans les services.
@@ -242,7 +311,9 @@ Dans Bruno, créez une requête pour chaque endpoint, dans des dossiers **Utilis
 | `404` sur une route qui devrait exister | Chemin mal recopié, ou `/users` à la fois dans `@RequestMapping` et dans `@GetMapping("/users")` (ce qui donne `/users/users`). |
 | `400` sur `GET /items` sans paramètre | `required = false` oublié sur le `@RequestParam`. |
 | `500` au lieu de `404` ou `400` | Une exception Java ordinaire (`IllegalArgumentException`, `NullPointerException`) sort du service : Spring ne sait pas la traduire. Utilisez `ResponseStatusException`. |
-| Un champ arrive à `null` (ou `0`) | Clé JSON différente du nom Java (`"owner"` au lieu de `"ownerId"`), ou setter manquant. |
+| Un champ arrive à `null` | Clé JSON différente du nom du composant du record (`"owner"` au lieu de `"ownerId"`) : la clé est ignorée sans erreur. |
+| `400` avec `Cannot map null into type int` | La quantité manque dans le JSON, ou sa clé est mal nommée : un composant `int` ne peut pas valoir `null`. |
+| `cannot find symbol … getName()` sur un objet de requête | Un record n'a pas de getters : `request.name()`, pas `request.getName()`. |
 | Le message d'erreur n'apparaît pas dans la réponse | `spring.web.error.include-message=always` absent d'`application.properties`. |
 | `does not override abstract method deleteById` | Une méthode ajoutée à l'interface n'est pas implémentée dans **toutes** ses implémentations. |
 
@@ -270,11 +341,11 @@ public class ApiExceptionHandler {
 
 ### Bonus 2 — Valider les entrées : `@Valid`
 
-Plutôt que de tester chaque champ à la main, déclarez les contraintes sur la classe :
+Plutôt que de tester chaque champ à la main, déclarez les contraintes sur l'objet de requête :
 
 1. Ajoutez la dépendance `org.springframework.boot:spring-boot-starter-validation` dans `pom.xml`, et rechargez Maven.
-2. Annotez les champs d'`Item` (package `jakarta.validation.constraints`) : `@NotBlank` sur `name`, `@Positive` sur `quantity`, `@NotNull` sur `ownerId`.
-3. Demandez la validation dans le contrôleur : `create(@Valid @RequestBody Item item)`.
+2. Annotez les composants d'`ItemRequest` (package `jakarta.validation.constraints`) : `@NotBlank String name`, `@Positive int quantity`, `@NotNull Long ownerId`.
+3. Demandez la validation dans le contrôleur : `create(@Valid @RequestBody ItemRequest request)`.
 
 Un objet sans nom ou avec une quantité négative est refusé en `400` avant même d'entrer dans le service. Documentation : [Spring Guide — Validating Form Input](https://spring.io/guides/gs/validating-form-input) et [la liste des contraintes](https://jakarta.ee/specifications/bean-validation/3.1/apidocs/jakarta/validation/constraints/package-summary).
 
@@ -329,15 +400,18 @@ Un objet sans nom ou avec une quantité négative est refusé en `400` avant mê
 
 Lombok fournit d'autres annotations : `@NoArgsConstructor` et `@AllArgsConstructor` (constructeurs), `@ToString`, `@Builder`, `@RequiredArgsConstructor` (un constructeur pour chaque champ `final` : très utilisé pour l'injection par constructeur des services), et `@Data`, qui regroupe getters, setters, `equals`, `hashCode` et `toString`. Méfiez-vous de `@Data` sur une entité : son `equals` compare **tous** les champs, `id` compris, alors que l'`id` change à l'enregistrement.
 
-Java a aussi sa propre réponse au code répétitif : le [`record`](https://dev.java/learn/records/) (vous l'utiliserez au TP 4). `public record Point(int x, int y) {}` génère le constructeur, les accesseurs `x()` et `y()`, `equals`, `hashCode` et `toString`, sans aucune bibliothèque. Mais un record est **immuable** : pas de setter.
+Java a aussi sa propre réponse au code répétitif : le [`record`](https://dev.java/learn/records/), que vous utilisez déjà pour `UserRequest` et `ItemRequest`. `public record Point(int x, int y) {}` génère le constructeur, les accesseurs `x()` et `y()`, `equals`, `hashCode` et `toString`, sans aucune bibliothèque. Mais un record est **immuable** : pas de setter.
 
 - Pourquoi `User` et `Item` ne peuvent-elles pas devenir des records sans changer d'autres classes ? Regardez qui modifie un objet après sa création (le repository qui attribue l'`id`, le `PUT`…).
 - À quoi sert encore Lombok quand Java a les records ? Et que coûte-t-il : que voit un collègue qui ouvre `Item.java` sans connaître Lombok ? Que se passe-t-il à la prochaine version de Java, si Lombok n'est pas encore à jour ?
 
-Notez votre choix (Lombok, records, ou du code écrit à la main) et sa raison dans le journal de bord. Documentation : [Lombok — fonctionnalités](https://projectlombok.org/features/), [Lombok — Maven](https://projectlombok.org/setup/maven), [dev.java — Records](https://dev.java/learn/records/).
+Notez votre choix (Lombok, records, ou du code écrit à la main) et sa raison dans le journal de bord. Tutoriel : [Baeldung — Introduction to Project Lombok](https://www.baeldung.com/intro-to-project-lombok) (en anglais). Documentation : [Lombok — fonctionnalités](https://projectlombok.org/features/), [Lombok — Maven](https://projectlombok.org/setup/maven), [dev.java — Records](https://dev.java/learn/records/).
 
 ## Pour aller plus loin
 
 - [Spring Framework — Annotated Controllers](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html) (`@PathVariable`, `@RequestParam`, `@RequestBody`, `ResponseEntity`)
 - [MDN — Codes de statut HTTP](https://developer.mozilla.org/fr/docs/Web/HTTP/Status) et [Méthodes de requête HTTP](https://developer.mozilla.org/fr/docs/Web/HTTP/Methods)
 - [Microsoft — Conception d'API web RESTful](https://learn.microsoft.com/fr-fr/azure/architecture/best-practices/api-design) (nommage des ressources, codes de statut)
+- [Martin Fowler — Data Transfer Object](https://martinfowler.com/eaaCatalog/dataTransferObject.html)
+- [OWASP — Mass Assignment](https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html) (en anglais : la faille de l'expérimentation, et les parades)
+- [dev.java — Records](https://dev.java/learn/records/)

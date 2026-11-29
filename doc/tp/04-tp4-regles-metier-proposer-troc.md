@@ -1,41 +1,34 @@
-# TP 4 — Objets de requête (DTO) et règles métier : proposer un troc
+# TP 4 — Règles métier et enum : proposer un troc
 
-> Rythme indicatif : séance 2. Point de départ : la mise en place du TP 3 terminée (CRUD `/users` et `/items`, `ItemProperties`). Peut commencer dès le TP 2 terminé, en parallèle des TP 3 et 5 : seule la règle `max-pending` reprend la syntaxe du TP 3.
+> Rythme indicatif : séance 2. Point de départ : la mise en place du TP 3 terminée (CRUD `/users` et `/items` avec leurs objets de requête, `ItemProperties`). Peut commencer dès le TP 2 terminé, en parallèle des TP 3 et 5 : seule la règle `max-pending` reprend la syntaxe du TP 3.
 
 ## Le concept en bref
 
-Jusqu'ici, les contrôleurs recevaient directement les entités (`@RequestBody User user`) : tout ce que le client envoyait arrivait tel quel dans l'objet enregistré. Pour un utilisateur, ce n'est pas grave. Pour un troc, qui a un **statut** que seules les règles métier doivent faire évoluer, ce serait laisser le client sauter ces règles.
+Au TP 2, les contrôleurs ont reçu des **objets de requête** (`UserRequest`, `ItemRequest`) plutôt que des entités : le client ne choisit que ce qu'il a le droit de choisir. Un troc ajoute deux choses :
 
-On sépare donc :
+- des **règles métier** qui croisent plusieurs fonctionnalités (utilisateurs, objets, stocks, limite de propositions), vérifiées par le **service** avant de construire l'entité ;
+- un **statut** (`PROPOSED`, puis accepté, refusé…) : il ne prend que des valeurs prévues, et seules les règles métier le font évoluer. Le client ne le choisit jamais ; une `enum` garantit qu'il ne vaut rien d'autre.
 
-- **l'objet de requête** (souvent appelé *DTO*, *Data Transfer Object*) : ce que le client a le **droit** de choisir, et rien d'autre ;
-- **l'entité** : ce que le serveur enregistre, construite par le **service**, après ses vérifications.
-
-Ce TP applique cette séparation à la première étape d'un troc : la **proposition**.
+Ce TP applique ces deux idées à la première étape d'un troc : la **proposition**.
 
 ---
 
-## Partie 1 — Expérimentation : le client décide du statut (facultative)
+## Partie 1 — Expérimentation : un statut écrit en texte (facultative)
 
 **Vous pouvez passer à la partie 2 si vous savez répondre à ces questions :**
 
-- Que risque-t-on à recevoir directement une entité dans un `@RequestBody` ?
-- Que fait Jackson d'une clé JSON qui n'existe pas dans la classe cible ?
 - Pourquoi une `enum` plutôt qu'une `String` pour un statut ?
+- Que répond Spring quand un paramètre de requête ne correspond à aucune valeur de l'`enum` attendue ?
 
-Le code temporaire va dans le package `fr.cours.troc.sandbox.dto`.
+Le code temporaire va dans le package `fr.cours.troc.sandbox.status`.
 
-### Étape 1 — Une entité reçue telle quelle
+### Étape 1 — Un statut en `String`
 
 ```java
-package fr.cours.troc.sandbox.dto;
+package fr.cours.troc.sandbox.status;
 
-// Une commande de démonstration : son statut ne devrait changer qu'après paiement.
-public class NaiveOrder {
-    private Long id;
-    private String product;
-    private String status; // "PENDING", puis "PAID" après paiement
-    // getters et setters (Alt+Insert)
+// Une commande de démonstration : "PENDING", puis "PAID" après paiement.
+public record NaiveOrder(Long id, String product, String status) {
 }
 ```
 
@@ -43,47 +36,47 @@ public class NaiveOrder {
 @RestController
 public class NaiveOrderController {
 
-    private final List<NaiveOrder> orders = new ArrayList<>();
+    private final List<NaiveOrder> orders = List.of(
+            new NaiveOrder(1L, "vélo", "PAID"),
+            new NaiveOrder(2L, "lampe", "PENDING"));
 
-    @PostMapping("/sandbox/orders")
-    public NaiveOrder create(@RequestBody NaiveOrder order) {
-        orders.add(order); // le client a tout choisi
-        return order;
+    @GetMapping("/sandbox/orders")  // GET /sandbox/orders?status=PAID
+    public List<NaiveOrder> findByStatus(@RequestParam String status) {
+        return orders.stream()
+                .filter(order -> order.status().equals(status))
+                .toList();
     }
 }
 ```
 
-Exécutez **Expérimentation > TP4 - Commande naïve** : `POST /sandbox/orders` avec
+Envoyez `GET /sandbox/orders?status=PAYED` (faute de frappe), puis avec `PAID`.
 
-```json
-{ "id": 999, "product": "vélo", "status": "PAID" }
-```
+- Quel code pour `PAYED` ? Quel corps ?
+- Côté client, comment distinguer « aucune commande payée » de « ce statut n'existe pas » ?
+- Dans le code, remplacez `"PAID"` par `"PAYED"` dans la liste : le compilateur dit-il quelque chose ?
 
-La commande est enregistrée **payée**, avec l'`id` choisi par le client. Essayez aussi `"status": "PAYED"` (faute de frappe) : acceptée sans broncher.
-
-### Étape 2 — Un objet de requête
-
-Créez un record qui ne contient **que** ce que le client a le droit de choisir :
+### Étape 2 — Une `enum`
 
 ```java
-public record CreateOrderRequest(String product) {
+public enum OrderStatus {
+    PENDING, PAID
 }
 ```
 
-Modifiez la route pour recevoir un `CreateOrderRequest`, et construire elle-même la commande : `id` attribué par le serveur, statut `PENDING`. Renvoyez le même corps JSON.
+Remplacez `String status` par `OrderStatus status`, dans le record **et** dans le `@RequestParam` (comparaison avec `==`). Relancez, puis rejouez la requête avec `PAYED`, puis avec `PAID`.
 
 <details>
 <summary>Ce que vous devriez observer</summary>
 
-Les clés `id` et `status` sont **ignorées** : elles n'existent pas dans `CreateOrderRequest`, Jackson ne sait pas où les mettre. La commande est `PENDING`, quoi que le client envoie. Le client ne peut plus que demander ; c'est le serveur qui décide.
+`PAYED` répond `400` : Spring ne sait pas convertir ce texte en `OrderStatus`, et le client sait tout de suite que sa requête est fausse. `PAID` répond comme avant, et Jackson écrit toujours `"status": "PAID"` dans le JSON. Dans le code, `OrderStatus.PAYED` ne compile pas : la faute de frappe est trouvée avant même de lancer l'application.
 
 </details>
 
 ### Ce qu'il faut retenir
 
-- Recevoir une entité dans un `@RequestBody`, c'est laisser le client écrire **tous** ses champs, y compris ceux qui portent des règles (statut, identifiant, propriétaire…). C'est une faille classique, appelée *mass assignment*.
-- L'objet de requête documente aussi le contrat de la route : ses champs sont exactement ce que le client doit envoyer.
-- Une `enum` limite un statut aux valeurs prévues : `"PAYED"` serait refusé (`400`) au lieu d'être enregistré.
+- Un statut en `String` accepte n'importe quel texte : une faute de frappe, côté client ou dans le code, passe sans erreur et donne un résultat faux.
+- Une `enum` limite le statut aux valeurs prévues : le compilateur refuse les autres dans le code, et Spring répond `400` à un client qui en envoie une autre.
+- Le statut porte une règle métier (on ne paie pas deux fois) : il est fixé et changé par le **service**, jamais lu dans le corps d'une requête.
 
 **Supprimez le package `fr.cours.troc.sandbox`.**
 
@@ -156,16 +149,9 @@ public enum TradeStatus {
 
 Une [`enum`](https://dev.java/learn/classes-objects/enums/) liste les valeurs possibles ; le compilateur refuse toute autre valeur. Jackson l'écrit en JSON sous forme de texte (`"status": "PROPOSED"`). Deux valeurs d'`enum` se comparent avec `==` : chaque valeur n'existe qu'en un seul exemplaire.
 
-#### Un objet de requête : un `record`
+#### L'objet de requête
 
-```java
-public record UneRequete(Long unId, int uneQuantite) {
-}
-```
-
-Un record est idéal pour une requête : court, immuable (personne ne la modifie une fois reçue), et Jackson sait le remplir à partir du JSON. On lit ses valeurs avec les accesseurs générés : `request.unId()`, `request.uneQuantite()`.
-
-Dans un record, un composant `int` absent du JSON fait échouer la lecture (`400`) ; un `Long` absent vaut `null`.
+`ProposeTradeRequest` est un record, comme `ItemRequest` au TP 2 : il ne contient ni `id` ni `status`, que le client ne choisit pas. Rappel : un composant `int` absent du JSON fait échouer la lecture (`400`) ; un `Long` absent vaut `null`.
 
 #### Un service qui utilise les autres fonctionnalités
 
@@ -304,11 +290,9 @@ Pour aller plus loin, convertissez aussi l'entité en un objet de **réponse** (
 - Pour sept champs, MapStruct vaut-il une dépendance et un processeur d'annotations de plus ? À partir de combien de champs, ou de combien de conversions ?
 - Qu'apporte-t-il par rapport à une conversion écrite à la main, dans un constructeur de `Trade` ou une méthode `toTrade()` du record ?
 
-Notez votre choix et sa raison dans le journal de bord. Documentation : [MapStruct — guide de référence](https://mapstruct.org/documentation/stable/reference/html/), [MapStruct — FAQ, avec Lombok](https://mapstruct.org/faq/#Can-I-use-MapStruct-together-with-Project-Lombok).
+Notez votre choix et sa raison dans le journal de bord. Tutoriels : [Baeldung — Quick Guide to MapStruct](https://www.baeldung.com/mapstruct), [Baeldung — Using MapStruct With Lombok](https://www.baeldung.com/java-mapstruct-lombok) (en anglais). Documentation : [MapStruct — guide de référence](https://mapstruct.org/documentation/stable/reference/html/), [MapStruct — FAQ, avec Lombok](https://mapstruct.org/faq/#Can-I-use-MapStruct-together-with-Project-Lombok).
 
 ## Pour aller plus loin
 
-- [Martin Fowler — Data Transfer Object](https://martinfowler.com/eaaCatalog/dataTransferObject.html)
-- [OWASP — Mass Assignment](https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html) (en anglais : la faille de l'expérimentation, et les parades)
 - [dev.java — Records](https://dev.java/learn/records/) et [dev.java — Enums](https://dev.java/learn/classes-objects/enums/)
 - [MDN — 409 Conflict](https://developer.mozilla.org/fr/docs/Web/HTTP/Status/409) et [MDN — 422 Unprocessable Content](https://developer.mozilla.org/fr/docs/Web/HTTP/Status/422)

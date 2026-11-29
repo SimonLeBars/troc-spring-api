@@ -35,22 +35,23 @@ public class ItemService {
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Objet " + id + " introuvable"));
     }
 
-    public Item create(Item item) {
-        checkItem(item);
-        if (items.countByOwnerId(item.getOwnerId()) >= props.maxPerUser()) {
+    public Item create(ItemRequest request) {
+        checkRequest(request);
+        if (items.countByOwnerId(request.ownerId()) >= props.maxPerUser()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "L'utilisateur " + item.getOwnerId() + " a déjà " + props.maxPerUser() + " objets");
+                    "L'utilisateur " + request.ownerId() + " a déjà " + props.maxPerUser() + " objets");
         }
-        checkNameAvailable(item, null);
-        item.setId(null);
+        checkNameAvailable(request, null);
+        Item item = new Item(); // id null : attribué par la base
+        apply(request, item);
         return items.save(item);
     }
 
-    public Item update(Long id, Item item) {
-        findById(id);
-        checkItem(item);
-        checkNameAvailable(item, id);
-        item.setId(id);
+    public Item update(Long id, ItemRequest request) {
+        Item item = findById(id); // l'objet existant, modifié : son id ne vient jamais du client
+        checkRequest(request);
+        checkNameAvailable(request, id);
+        apply(request, item);
         return items.save(item);
     }
 
@@ -78,22 +79,28 @@ public class ItemService {
     }
 
     // Séance 3 : la contrainte UNIQUE (owner_id, name) refuserait le doublon (500) : on renvoie un 409.
-    private void checkNameAvailable(Item item, Long id) {
-        items.findByOwnerIdAndName(item.getOwnerId(), item.getName())
+    private void checkNameAvailable(ItemRequest request, Long id) {
+        items.findByOwnerIdAndName(request.ownerId(), request.name())
                 .filter(existing -> !Objects.equals(existing.getId(), id))
                 .ifPresent(existing -> {
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
-                            "L'utilisateur " + item.getOwnerId() + " a déjà un objet « " + item.getName() + " »");
+                            "L'utilisateur " + request.ownerId() + " a déjà un objet « " + request.name() + " »");
                 });
     }
 
-    private void checkItem(Item item) {
-        if (item.getQuantity() <= 0) {
+    private void checkRequest(ItemRequest request) {
+        if (request.quantity() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La quantité doit être positive");
         }
-        if (users.findById(item.getOwnerId()).isEmpty()) {
+        if (request.ownerId() == null || users.findById(request.ownerId()).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                    "Utilisateur " + item.getOwnerId() + " introuvable");
+                    "Utilisateur " + request.ownerId() + " introuvable");
         }
+    }
+
+    private void apply(ItemRequest request, Item item) {
+        item.setName(request.name());
+        item.setQuantity(request.quantity());
+        item.setOwnerId(request.ownerId());
     }
 }

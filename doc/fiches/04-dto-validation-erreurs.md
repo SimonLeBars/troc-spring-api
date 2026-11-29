@@ -2,7 +2,7 @@
 
 > `TP N` = notion vue à partir du TP N · ✅ à faire · ❌ à éviter · ⚠️ piège · 💡 astuce
 
-## 🎯 Entité ou objet de requête ? · `TP 4`
+## 🎯 Entité ou objet de requête ? · `TP 2`
 
 ```mermaid
 flowchart LR
@@ -17,14 +17,14 @@ flowchart LR
 | Contient | ce que le client **peut** choisir | tout ce qui est enregistré |
 | Construit par | Jackson, à partir du JSON | le **service**, après ses vérifications |
 | Forme | `record` (immuable) | classe avec getters / setters |
-| troc-api | `ProposeTradeRequest`, la requête d'inscription (TP 5) | `User`, `Item`, `Trade` |
+| troc-api | `UserRequest`, `ItemRequest` (TP 2), `ProposeTradeRequest` (TP 4), la requête d'inscription (TP 5) | `User`, `Item`, `Trade` |
 
-- ❌ `@RequestBody Trade trade` : le client choisit `id`, `status`… (*mass assignment*)
+- ❌ `@RequestBody User user`, `@RequestBody Trade trade` : le client choisit `id`, `status`… (*mass assignment*)
 - ✅ `@RequestBody ProposeTradeRequest request` : une clé JSON inconnue (`"status"`, `"id"`) est **ignorée**
 - 💡 le DTO documente le contrat de la route : ses champs sont exactement ce qu'il faut envoyer (visible dans Swagger UI)
 - 🔒 `TP 5` : un DTO de **réponse** aussi, pour ne jamais renvoyer `passwordHash` ; ❌ pas de champ `role` dans la requête d'inscription
 
-## 📝 Record · `TP 3`
+## 📝 Record · `TP 2`
 
 ```java
 public record ProposeTradeRequest(Long proposerId, Long offeredItemId, int offeredQuantity,
@@ -159,7 +159,7 @@ public class ApiExceptionHandler {
 | `400` « Cannot map null into type int » | quantité absente du JSON, ou clé mal nommée (`"quantity"` au lieu de `"offeredQuantity"`) | 4 |
 | `500` sur `POST /trades` | `NullPointerException` (champ `null`) · deux `Long` comparés avec `==` | 4 |
 | `"status"` absent du JSON de la réponse | getter manquant dans l'entité | 4 |
-| le client a pu choisir `id` ou `status` | le contrôleur reçoit l'entité au lieu du DTO | 4 |
+| le client a pu choisir `id` ou `status` | le contrôleur reçoit l'entité au lieu du DTO | 2 |
 | `@Valid` sans effet | dépendance `spring-boot-starter-validation` absente · `@Valid` oublié devant `@RequestBody` | 2 |
 | `… form a cycle` | `ItemService` ↔ `TradeService` (fiche 1) | 4 |
 

@@ -1,0 +1,15 @@
+meta {
+  name: TP4 - Filtrer par statut
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/sandbox/orders?status=PAYED
+  body: none
+  auth: inherit
+}
+
+params:query {
+  status: PAYED
+}

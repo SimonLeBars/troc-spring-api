@@ -242,11 +242,11 @@ AuthenticationManager authenticationManager(UserDetailsService userDetailsServic
 
 #### L'inscription
 
-`POST /users` reçoit un **objet de requête** (TP 4) avec `name`, `username` et `password`, et renvoie un **objet de réponse** sans haché. Trois questions à vous poser avant d'écrire le code :
+`POST /users` reçoit un nouvel **objet de requête** (TP 2) avec `name`, `username` et `password`, et renvoie un **objet de réponse** sans haché. Trois questions à vous poser avant d'écrire le code :
 
-- Le client choisit son mot de passe. Que doit-il pouvoir choisir d'autre ? Que se passerait-il si l'objet de requête recevait directement l'entité `User`, avec son champ `passwordHash` ?
+- Le client choisit son mot de passe. Que doit-il pouvoir choisir d'autre ? Pourquoi un record dédié à l'inscription, plutôt qu'ajouter `password` à `UserRequest`, que `PUT /users/{id}` utilise aussi ?
 - Aujourd'hui, `GET /users` et `PUT /users/{id}` renvoient l'entité `User`. Que contiendra leur JSON une fois `passwordHash` ajouté à l'entité ?
-- Si `PUT /users/{id}` enregistre l'entité reçue dans le corps, qui ne contient pas de haché, que devient le mot de passe de l'utilisateur ?
+- Si le service de `PUT /users/{id}` construit un **nouveau** `User` à partir de la requête, qui ne contient pas de haché, au lieu de modifier l'utilisateur existant, que devient le mot de passe ?
 
 #### La clé et les jetons
 

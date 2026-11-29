@@ -37,14 +37,14 @@ public class ItemController {
     }
 
     @PostMapping
-    public ResponseEntity<Item> create(@RequestBody Item item) {
-        Item saved = itemService.create(item);
+    public ResponseEntity<Item> create(@RequestBody ItemRequest request) {
+        Item saved = itemService.create(request);
         return ResponseEntity.created(URI.create("/items/" + saved.getId())).body(saved);
     }
 
     @PutMapping("/{id}")
-    public Item update(@PathVariable Long id, @RequestBody Item item) {
-        return itemService.update(id, item);
+    public Item update(@PathVariable Long id, @RequestBody ItemRequest request) {
+        return itemService.update(id, request);
     }
 
     @DeleteMapping("/{id}")

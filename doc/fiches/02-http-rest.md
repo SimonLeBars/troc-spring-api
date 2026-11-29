@@ -107,14 +107,14 @@ public class ItemController {
     }
 
     @PostMapping                                            // POST /items + JSON → 201
-    public ResponseEntity<Item> create(@RequestBody Item item) {
-        Item saved = itemService.create(item);
+    public ResponseEntity<Item> create(@RequestBody ItemRequest request) {
+        Item saved = itemService.create(request);
         return ResponseEntity.created(URI.create("/items/" + saved.getId())).body(saved);
     }
 
     @PutMapping("/{id}")                                    // PUT /items/7 + JSON → 200
-    public Item update(@PathVariable Long id, @RequestBody Item item) {
-        return itemService.update(id, item);
+    public Item update(@PathVariable Long id, @RequestBody ItemRequest request) {
+        return itemService.update(id, request);
     }
 
     @DeleteMapping("/{id}")                                 // DELETE /items/7 → 204
@@ -129,7 +129,7 @@ public class ItemController {
 |---|---|---|
 | `@PathVariable` | `/{id}` | lié par le nom |
 | `@RequestParam` | `?ownerId=` | obligatoire par défaut |
-| `@RequestBody` | corps JSON | Jackson → setters |
+| `@RequestBody` | corps JSON | un objet de requête (record), jamais l'entité |
 
 - ✅ décisions métier (`400`, `404`, `409`) dans le **service** · ❌ pas de `if` sur les données dans le contrôleur
 - 📘 `Annexe 1` : `@Operation(summary = "…")`, `@ApiResponse` → Swagger UI (fiche 9)

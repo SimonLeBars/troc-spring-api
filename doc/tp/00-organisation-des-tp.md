@@ -10,9 +10,9 @@ Conséquence : **votre groupe avance à son rythme**. Un groupe qui a terminé u
 |---|---|---|---|
 | — | Créer le projet | `00-initialisation.md` | séance 1 |
 | 1 | Inversion de contrôle et injection de dépendances | `01-tp1-injection-dependances.md` | séance 1 |
-| 2 | Une API REST : verbes, chemins, codes de statut | `02-tp2-api-rest.md` | séance 2 |
+| 2 | Une API REST : verbes, chemins, codes de statut, objets de requête | `02-tp2-api-rest.md` | séance 2 |
 | 3 | La configuration externalisée | `03-tp3-configuration.md` | séance 2 |
-| 4 | Objets de requête (DTO) et règles métier : proposer un troc | `04-tp4-dto-proposer-troc.md` | séance 2 |
+| 4 | Règles métier et enum : proposer un troc | `04-tp4-regles-metier-proposer-troc.md` | séance 2 |
 | 5 | Sécuriser l'API : authentification et autorisation | `05-tp5-securite-authentification.md` | séance 2 |
 | 6 | La persistance : H2 et Spring Data JDBC | `06-tp6-persistance.md` | séance 3 |
 | 7 | Les transactions : accepter un troc, tout ou rien | `07-tp7-transactions.md` | séance 3 |
