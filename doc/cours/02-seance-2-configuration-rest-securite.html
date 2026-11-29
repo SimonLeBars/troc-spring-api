@@ -219,7 +219,7 @@
       <li><b>Acquis</b> <span>injection par constructeur, beans Spring, GET et POST /users en mémoire</span></li>
       <li><b>Il manque</b> <span>les objets, les trocs, des URLs comme /users/42, des codes de statut justes</span></li>
       <li><b>Il reste en dur</b> <span>les règles métier chiffrées, enfouies dans le code Java</span></li>
-      <li><b>Journal de bord</b> <span>2 lignes par TP dans JOURNAL.md : un choix et sa raison (ex. 404 ou 403 d'abord&nbsp;?), un blocage et ce qui l'a débloqué. À la présentation, ce sont vos réponses aux «&nbsp;pourquoi&nbsp;?&nbsp;»</span></li>
+      <li><b>Journal de bord</b> <span>dans JOURNAL.md : un choix et sa raison (ex. 404 ou 403 d'abord&nbsp;?), un blocage et ce qui l'a débloqué. À la présentation, ce sont vos réponses aux «&nbsp;pourquoi&nbsp;?&nbsp;»</span></li>
       <li class="hl"><b>Fin de séance</b> <span>CRUD users et items, proposer un troc, règles dans la configuration, routes protégées par jeton</span></li>
     </ul>
     <div class="pageno">02</div>
@@ -238,7 +238,7 @@
     <ul>
       <li><b>01 · Externaliser la configuration</b> <span>valeurs en dur, fichier, @Value, sources</span><span class="dur">10 min</span></li>
       <li><b>02 · REST : vos réflexes, en Spring</b> <span>rappel express, annotations, codes de statut</span><span class="dur">10 min</span></li>
-      <li><b>03 · Vers les trocs</b> <span>proposer un troc, requête ≠ entité</span><span class="dur">5 min</span></li>
+      <li><b>03 · Vers les trocs</b> <span>proposer un troc, objet de requête (DTO) ≠ entité</span><span class="dur">5 min</span></li>
       <li><b>04 · Qui appelle l'API&nbsp;?</b> <span>authentification, 401 et 403, jeton JWT</span><span class="dur">10 min</span></li>
       <li class="hl"><b>Puis · TP 2 à 5</b> <span>users et items, configuration, proposer un troc, sécuriser l'API</span></li>
       <li><b>Fin de séance · Checkpoint</b> <span>bilan collectif et journal de bord</span></li>
@@ -287,7 +287,7 @@
   </section>
   <aside class="notes">
     <p>Règle métier choisie pour la séance : un utilisateur ne peut pas proposer plus de N objets différents. C'est elle que les groupes externaliseront dans le TP 3.</p>
-    <p>Demander à la salle : «&nbsp;qui décide de ce 20&nbsp;?&nbsp;» → le client, pas le développeur. Une valeur qui peut changer sans que le code change n'a rien à faire dans le code.</p>
+    <p>Demander à la salle : «&nbsp;qui décide de ce 20&nbsp;?&nbsp;» → le client, pas le développeur, et elle n'est pas la même selon l'environnement (3 en test, 50 en production). Une valeur qui peut changer sans que le code change n'a rien à faire dans le code. (Si elle devait changer en cours d'exécution, sans redémarrer, elle irait en base : hors sujet ici.)</p>
     <p>Même raisonnement que l'évolution 2 de la séance 1 : on veut changer un comportement sans toucher aux classes.</p>
   </aside>
 
@@ -295,7 +295,7 @@
   <section class="slide s-code compare">
     <div class="bar"></div>
     <div class="tag">01 · APPLICATION.PROPERTIES</div>
-    <h3>Un fichier pour tous les réglages</h3>
+    <h3>Un fichier par environnement, pas par sujet</h3>
     <div class="cols">
       <div class="col">
         <div class="label">SRC/MAIN/RESOURCES/APPLICATION.PROPERTIES</div>
@@ -335,12 +335,14 @@ server.port=8080
         </div>
       </div>
     </div>
-    <div class="caption">Les clés <b>spring.*</b> et <b>server.*</b> sont lues par Spring Boot ; les clés <b>troc.*</b> sont les nôtres. Un seul des deux formats suffit : le cours garde <b>.properties</b>.</div>
+    <div class="caption">Les clés <b>spring.*</b> et <b>server.*</b> sont lues par Spring Boot ; les clés <b>troc.*</b> sont les nôtres : le préfixe suffit à les séparer. Un seul des deux formats suffit : le cours garde <b>.properties</b>.</div>
     <div class="pageno">06</div>
   </section>
   <aside class="notes">
     <p>Le fichier existe déjà dans le projet généré à la séance 1, il était vide (ou ne contenait que spring.application.name).</p>
     <p>Préfixer ses propres clés (ici troc.) évite toute collision avec les clés de Spring. Les tirets (max-per-user) sont la convention recommandée.</p>
+    <p>Si la salle demande pourquoi mélanger réglages serveur et règles métier : Spring Boot découpe la configuration par environnement, pas par sujet. Un profil, une variable d'environnement ou la ligne de commande (diapo 9) surchargent n'importe quelle clé, quel que soit son sujet : ranger les règles métier dans un autre fichier ne changerait rien à la priorité. C'est possible (spring.config.import=classpath:troc.properties), mais rarement utile sur un petit projet ; le regroupement par fonctionnalité se fait dans le code (diapo 8).</p>
+    <p>Limite à dire : la configuration sert à ce qui change d'un déploiement à l'autre (3 en test, 50 en production). Une règle que le client veut modifier sans redémarrer, depuis un écran d'administration, va en base de données.</p>
     <p>Deuxième règle, troc.trade.max-pending : nombre maximum de trocs en attente par utilisateur. Elle servira au TP 4.</p>
   </aside>
 
@@ -581,7 +583,7 @@ server.port=8080
       <h2>Vers les trocs</h2>
       <div class="list">
         <div>Proposer un troc</div>
-        <div>Ce que le client envoie ≠ ce qu'on stocke</div>
+        <div>Objet de requête (DTO) ≠ entité</div>
       </div>
     </div>
     <div class="pageno">15</div>
@@ -595,7 +597,7 @@ server.port=8080
     <div class="bar"></div>
     <div class="tag">03 · OBJECTIF DU TP 4</div>
     <h3>Proposer un troc : POST /trades</h3>
-    <svg viewBox="0 0 800 290" role="img" aria-label="Une requête POST /trades est vérifiée par TradeService puis crée un Trade au statut PROPOSED, avec une réponse 201">
+    <svg viewBox="0 0 800 318" role="img" aria-label="Une requête POST /trades est vérifiée par TradeService puis crée un Trade au statut PROPOSED, avec une réponse 201">
       <rect class="box" x="0" y="0" width="280" height="206" rx="4"/>
       <text class="tk" x="18" y="24">POST /trades</text>
       <text class="tc" x="18" y="52">{</text>
@@ -617,7 +619,7 @@ server.port=8080
       <text class="tc" x="602" y="100" text-anchor="end">400</text>
       <text class="t tm" x="338" y="134">stock suffisant</text>
       <text class="tc" x="602" y="134" text-anchor="end">à vous</text>
-      <text class="t tm" x="338" y="168">trocs en attente &lt; max-pending</text>
+      <text class="t tm" x="338" y="168">trocs en attente &lt; max-pending*</text>
       <text class="tc" x="602" y="168" text-anchor="end">409</text>
 
       <line class="ln" x1="622" y1="103" x2="656" y2="103" marker-end="url(#arr)"/>
@@ -630,6 +632,7 @@ server.port=8080
       <line class="sep" x1="0" y1="232" x2="800" y2="232"/>
       <text class="tk" x="0" y="260">PAS ENCORE</text>
       <text class="t tm" x="0" y="282">la double validation et la mise à jour des stocks : séance 3, avec les transactions</text>
+      <text class="t tm" x="0" y="312" font-size="12.5">* max-pending : nombre maximum de trocs en attente par proposeur, réglé par troc.trade.max-pending (partie 01)</text>
     </svg>
     <div class="pageno">16</div>
   </section>
@@ -643,11 +646,11 @@ server.port=8080
   <!-- ============ 17 · REQUÊTE ≠ ENTITÉ ============ -->
   <section class="slide s-code compare">
     <div class="bar"></div>
-    <div class="tag">03 · REQUÊTE ET ENTITÉ</div>
+    <div class="tag">03 · DTO ET ENTITÉ</div>
     <h3>Ce que le client envoie ≠ ce que le serveur garde</h3>
     <div class="cols">
       <div class="col">
-        <div class="label">LA REQUÊTE · CE QUE LE CLIENT CHOISIT</div>
+        <div class="label">LE DTO · CE QUE LE CLIENT CHOISIT</div>
         <div class="win">
           <div class="winbar">trade/ProposeTradeRequest.java</div>
 <pre><span class="kw">public record</span> ProposeTradeRequest(
@@ -686,12 +689,13 @@ server.port=8080
         </div>
       </div>
     </div>
-    <div class="caption">Le client ne choisit ni l'<b>id</b> ni le <b>statut</b> : un record dédié à la requête l'en empêche.</div>
+    <div class="caption">Le client ne choisit ni l'<b>id</b> ni le <b>statut</b> : un objet de requête dédié, ou <b>DTO</b> (Data Transfer Object), l'en empêche.</div>
     <div class="pageno">17</div>
   </section>
   <aside class="notes">
     <p>Si on recevait directement un Trade, un client pourrait envoyer "status": "EXECUTED" et sauter toutes les règles métier.</p>
-    <p>Le record est idéal pour une requête : immuable, court, et Jackson sait le remplir à partir du JSON.</p>
+    <p>DTO = Data Transfer Object : un objet qui ne sert qu'à transporter des données entre le client et le serveur, sans logique. C'est le terme du TP 4 et de la fiche 4 ; au TP 5, un DTO de réponse (UserResponse) évitera de renvoyer le haché du mot de passe.</p>
+    <p>Le record est idéal pour un DTO : immuable, court, et Jackson sait le remplir à partir du JSON.</p>
     <p>Le service reçoit la requête et construit le Trade lui-même, après ses vérifications.</p>
   </aside>
 
@@ -999,7 +1003,7 @@ curl -X POST localhost:8080/auth/token \
       </div>
       <div class="card">
         <div class="k">TP 4 · PROPOSER UN TROC</div>
-        <div class="v">POST /trades et sa consultation, avec max-pending dans TradeProperties.</div>
+        <div class="v">POST /trades reçu dans un DTO, sa consultation, et max-pending dans TradeProperties.</div>
       </div>
       <div class="card">
         <div class="k">TP 5 · SÉCURITÉ</div>
@@ -1034,8 +1038,8 @@ curl -X POST localhost:8080/auth/token \
         <div class="v">L'URL désigne, le verbe agit, le code de statut répond.</div>
       </div>
       <div class="card">
-        <div class="k">REQUÊTE ≠ ENTITÉ</div>
-        <div class="v">Le client envoie un record dédié ; l'id et le statut restent au serveur.</div>
+        <div class="k">DTO ≠ ENTITÉ</div>
+        <div class="v">Le client envoie un DTO (un record dédié) ; l'id et le statut restent au serveur.</div>
       </div>
       <div class="card">
         <div class="k">QUI APPELLE&nbsp;?</div>
