@@ -50,10 +50,10 @@ echo $JAVA_HOME        # PowerShell : $env:JAVA_HOME
 
 | Élément | Où |
 |---|---|
-| Collection | dossier `bruno/` du projet (fichiers `.bru`, versionnés avec le code) |
-| Environnement | en haut à droite : `Local` (`baseUrl` = `http://localhost:8080`) · `Render` |
+| Collection | à créer vous-mêmes (**Create Collection**) dans le dossier de votre projet : fichiers `.bru`, versionnés avec le code · une requête par route, ajoutée à chaque TP |
+| Environnement | à créer : `Local` (`baseUrl` = `http://localhost:8080`), sélectionné en haut à droite |
 | Variable | `{{baseUrl}}/items` · `{{token}}` (`TP 5`) |
-| Dossiers | `Utilisateurs`, `Objets`, `Trocs` · `Expérimentation` (routes temporaires) |
+| Dossiers (suggestion) | `Utilisateurs`, `Objets`, `Trocs` · `Expérimentation` (routes temporaires) |
 
 ```
 meta {

@@ -79,14 +79,14 @@ public class NaiveUserController {
 }
 ```
 
-Relancez, créez Alice, puis exécutez **Expérimentation > TP2 - Consulter un utilisateur (naïf)** (`GET /sandbox/users/42`), puis la même requête avec l'id `1` (modifiez l'URL).
+Relancez, créez Alice, puis envoyez `GET /sandbox/users/42` (une nouvelle requête dans votre dossier **Expérimentation**), puis la même requête avec l'id `1`.
 
 - Quel code pour l'utilisateur 42 ? Quel corps ?
 - Côté application mobile, comment distinguer « cet utilisateur n'existe pas » de « le serveur a un bug et a renvoyé une réponse vide » ?
 
 ### Étape 4 — Le client choisit l'`id`
 
-Créez Alice et Bob, puis exécutez **Expérimentation > TP2 - Créer un utilisateur avec un id** : `POST /users` avec `{"id": 1, "name": "Pirate"}`. Listez les utilisateurs.
+Créez Alice et Bob, puis envoyez `POST /users` avec le corps `{"id": 1, "name": "Pirate"}`. Listez les utilisateurs.
 
 Alice a disparu, remplacée par Pirate : le repository a vu un `id` déjà rempli et a écrasé l'utilisateur existant. Un client malveillant (ou simplement maladroit) peut écraser n'importe quelle donnée.
 
@@ -221,7 +221,7 @@ Nommez les méthodes de recherche `findByOwnerId`, `countByOwnerId`… : au TP 6
 
 ### Vérifier
 
-Dans Bruno, les dossiers **Utilisateurs** et **Objets** contiennent une requête pour chaque endpoint. Rejouez-les dans l'ordre (créez d'abord les utilisateurs 1 et 2), et comparez **le code** de chaque réponse avec le tableau des objectifs, pas seulement le JSON. Provoquez aussi chaque erreur, en modifiant le corps de **Créer objet (Alice)** : `"quantity": -1` → `400`, `"ownerId": 99` → `404`.
+Dans Bruno, créez une requête pour chaque endpoint, dans des dossiers **Utilisateurs** et **Objets**. Rejouez-les dans l'ordre (créez d'abord les utilisateurs 1 et 2), et comparez **le code** de chaque réponse avec le tableau des objectifs, pas seulement le JSON. Provoquez aussi chaque erreur, en modifiant le corps de la création d'un objet d'Alice (`POST /items`) : `"quantity": -1` → `400`, `"ownerId": 99` → `404`.
 
 - [ ] Chaque ligne du tableau des objectifs répond avec le bon code, y compris les cas d'erreur.
 - [ ] `POST /users` renvoie un en-tête `Location: /users/{id}` (onglet **Headers** de la réponse dans Bruno).

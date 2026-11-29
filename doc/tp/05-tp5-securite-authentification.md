@@ -38,12 +38,12 @@ Le mécanisme de ce TP est celui de la plupart des API actuelles :
 
 ### Étape 1 — Jouez Mallory
 
-Mallory est le prénom traditionnel de l'attaquant dans les exemples de sécurité. Avec la collection Bruno du projet :
+Mallory est le prénom traditionnel de l'attaquant dans les exemples de sécurité. Avec votre collection Bruno :
 
-1. Créez Alice, Bob et un troisième utilisateur, Mallory (dossier **Utilisateurs** : Alice a l'`id` 1, Bob le 2, Mallory le 3).
-2. Créez un objet pour Alice et un pour Bob (**Objets > Créer objet (Alice)** et **Créer objet (Bob)** : 10 tomates, objet 1 ; 5 carottes, objet 2).
-3. Vous êtes maintenant Mallory. Votre `id` est 3, mais rien ne vous empêche d'écrire autre chose. Faites proposer par **Bob** un troc à Alice : modifiez le corps de **Trocs > Proposer troc**, avec `"proposerId": 2`, `"offeredItemId": 2` (ses carottes), `"recipientId": 1`, `"requestedItemId": 1` (les tomates d'Alice).
-4. Toujours en tant que Mallory, renommez Bob (**Utilisateurs > Modifier utilisateur** sur `/users/2`), puis supprimez son compte (**Supprimer utilisateur** sur `/users/2`).
+1. Créez Alice, Bob et un troisième utilisateur, Mallory (Alice a l'`id` 1, Bob le 2, Mallory le 3).
+2. Créez un objet pour Alice et un pour Bob (10 tomates, objet 1 ; 5 carottes, objet 2).
+3. Vous êtes maintenant Mallory. Votre `id` est 3, mais rien ne vous empêche d'écrire autre chose. Faites proposer par **Bob** un troc à Alice : modifiez le corps de votre `POST /trades`, avec `"proposerId": 2`, `"offeredItemId": 2` (ses carottes), `"recipientId": 1`, `"requestedItemId": 1` (les tomates d'Alice).
+4. Toujours en tant que Mallory, renommez Bob (`PUT /users/2`), puis supprimez son compte (`DELETE /users/2`).
 
 Puis répondez :
 
@@ -358,7 +358,7 @@ Dans quel ordre vérifier « le compte existe » (`404`) et « c'est le vôtre �
 
 2. Dans les réglages de la collection (clic sur la collection > **Settings** > **Auth**), choisissez **Bearer Token** avec la valeur `{{token}}`.
 3. Dans chaque requête, onglet **Auth**, choisissez **Inherit** : la requête utilise l'authentification de la collection.
-4. Les requêtes de création d'utilisateur envoient maintenant un `username` et un `password` ; **Proposer troc** n'envoie plus de `proposerId`.
+4. Les requêtes de création d'utilisateur envoient maintenant un `username` et un `password` ; `POST /trades` n'envoie plus de `proposerId`.
 
 Documentation : [Bruno — Authentication](https://docs.usebruno.com/auth/overview) et [Bruno — Script](https://docs.usebruno.com/testing/script/getting-started).
 

@@ -328,9 +328,11 @@ C'est pour l'étape 1 que toutes vos classes doivent être **sous** `fr.cours.tr
 
 #### Avec Bruno
 
-1. Ouvrez Bruno > **Open Collection** > le dossier `bruno/` du projet, puis choisissez l'environnement **Local** en haut à droite.
-2. **Utilisateurs > Créer utilisateur** : `POST /users` avec le corps `{"name": "Alice"}` et l'en-tête `Content-Type: application/json`. Réponse : `{"id": 1, "name": "Alice"}`, l'`id` attribué par le repository.
-3. **Utilisateurs > Lister utilisateurs** : `GET /users` renvoie Alice.
+1. Dans Bruno, créez une collection (**Create Collection**) dans le dossier de votre projet. Ajoutez-lui un environnement **Local** avec la variable `baseUrl` = `http://localhost:8080`, et sélectionnez-le en haut à droite.
+2. Dans un dossier **Utilisateurs**, créez une requête `POST {{baseUrl}}/users`, corps JSON `{"name": "Alice"}` (onglet **Body** > **JSON**, qui ajoute l'en-tête `Content-Type: application/json`). Réponse : `{"id": 1, "name": "Alice"}`, l'`id` attribué par le repository.
+3. Une deuxième requête, `GET {{baseUrl}}/users`, renvoie Alice.
+
+Gardez ces requêtes : vous les compléterez à chaque TP (voir [Organisation des TP](00-organisation-des-tp.md#tester-les-routes--bruno)).
 
 Sans Bruno :
 

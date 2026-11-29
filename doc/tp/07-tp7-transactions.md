@@ -68,7 +68,7 @@ public class StockMoveDemoController {
 
 ### Étape 2 — Premier essai : sans transaction
 
-Arrêtez l'application, **supprimez `data/`**, relancez. Dans Bruno, inscrivez Alice et Bob, connectez-vous, puis **Créer objet (Alice)** (10 tomates, objet 1) et **Créer objet (Bob)** (5 carottes, objet 2). Exécutez **Expérimentation > TP7 - Déplacer du stock** : 8 unités de l'objet 2 vers l'objet 1, alors que Bob n'en a que 5.
+Arrêtez l'application, **supprimez `data/`**, relancez. Dans Bruno, inscrivez Alice et Bob, connectez-vous, puis créez un objet pour Alice (10 tomates, objet 1) et un pour Bob (5 carottes, objet 2). Envoyez `POST /sandbox/move?fromId=2&toId=1&quantity=8` (une nouvelle requête dans votre dossier **Expérimentation**) : 8 unités de l'objet 2 vers l'objet 1, alors que Bob n'en a que 5.
 
 Notez la réponse, la dernière ligne `Caused by` de la console, puis regardez la base (console H2) :
 
@@ -240,15 +240,15 @@ Repartez d'une base propre (arrêtez, supprimez `data/`, relancez), inscrivez Al
 
 | Scénario | Requête | Résultat attendu |
 |---|---|---|
-| Accepter un troc valide | **Trocs > Accepter troc** | `200`, `EXECUTED`, cinq écritures dans les traces SQL |
+| Accepter un troc valide | `POST /trades/1/accept` | `200`, `EXECUTED`, cinq écritures dans les traces SQL |
 | Accepter un troc inconnu | `POST /trades/99/accept` | `404` |
-| Accepter à la place du destinataire | connecté en tant qu'Alice (la proposeuse), **Accepter troc** | `403` |
-| Accepter sans être connecté | **Accepter troc**, Auth : **No Auth** | `401` |
-| Accepter deux fois | **Accepter troc**, deux fois | `409` la seconde fois |
-| Accepter alors que le stock a baissé | nouveau troc, **Objets > Réduire le stock de Bob**, puis **Accepter troc** | `409`, stocks intacts |
-| Refuser | **Refuser troc** sur un troc `PROPOSED` | `200`, `REJECTED`, stocks intacts |
-| Refuser un troc déjà exécuté | **Refuser troc** sur le troc 1 | `409` |
-| Les données survivent | redémarrer, **Lister trocs** | statuts conservés |
+| Accepter à la place du destinataire | connecté en tant qu'Alice (la proposeuse), `POST /trades/{id}/accept` | `403` |
+| Accepter sans être connecté | `POST /trades/{id}/accept`, Auth : **No Auth** | `401` |
+| Accepter deux fois | `POST /trades/{id}/accept`, deux fois | `409` la seconde fois |
+| Accepter alors que le stock a baissé | nouveau troc, stock de Bob réduit à 1 (`PUT /items/2`), puis `POST /trades/{id}/accept` | `409`, stocks intacts |
+| Refuser | `POST /trades/{id}/reject` sur un troc `PROPOSED` | `200`, `REJECTED`, stocks intacts |
+| Refuser un troc déjà exécuté | `POST /trades/1/reject` | `409` |
+| Les données survivent | redémarrer, `GET /trades?userId=2` | statuts conservés |
 
 Après le premier scénario, dans la console H2 :
 
@@ -268,7 +268,7 @@ SELECT * FROM items ORDER BY owner_id, name;
 C'est la démonstration attendue dans le rapport du projet : la même panne, sur **votre** `accept`, sans puis avec transaction.
 
 1. Mettez **temporairement** en commentaire la revérification du stock **demandé** dans `accept`, et retirez `@Transactional`. C'est le bug qu'on simule : un développeur a oublié une vérification.
-2. Base propre, données, troc, **Réduire le stock de Bob** (1 carotte), **Accepter troc** en tant que Bob. Notez le code reçu et l'état de `items` et `trades`.
+2. Base propre, données, troc, stock de Bob réduit à 1 carotte (`PUT /items/2`), `POST /trades/1/accept` en tant que Bob. Notez le code reçu et l'état de `items` et `trades`.
 3. Remettez `@Transactional`, et rejouez exactement le même scénario. Notez à nouveau.
 4. Remettez la vérification, et rejouez : `409`, sans aucune écriture tentée.
 
@@ -318,7 +318,7 @@ Bob clique deux fois sur « accepter », et les deux requêtes arrivent en même
 try { Thread.sleep(5000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
 ```
 
-Envoyez **Accepter troc** depuis deux onglets de Bruno, à moins de 5 secondes d'intervalle. Le résultat est-il celui attendu ? Pistes (à choisir et justifier) :
+Envoyez `POST /trades/{id}/accept` depuis deux onglets de Bruno, à moins de 5 secondes d'intervalle. Le résultat est-il celui attendu ? Pistes (à choisir et justifier) :
 
 - **verrouillage optimiste** : un champ `@Version Long version` dans `Trade` (et une colonne `version BIGINT`) ; Spring Data JDBC lève `OptimisticLockingFailureException` si la ligne a changé depuis la lecture, à traduire en `409` ;
 - **mise à jour conditionnelle** : faire vérifier la condition par la base dans la requête d'écriture, avec une requête écrite à la main (`@Modifying` et `@Query` du package `org.springframework.data.jdbc.repository.query`) :

@@ -36,7 +36,7 @@ En production, une application tourne souvent sur **plusieurs serveurs** à la f
 ./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081
 ```
 
-Inscrivez Alice sur le port 8080 et connectez-vous (Bruno), puis listez les utilisateurs sur le port 8081 avec ce jeton (modifiez l'URL de **Lister utilisateurs** : `http://localhost:8081/users`). Le jeton est-il accepté ? Que contient la réponse ? Qu'en pense un client dont les requêtes sont réparties entre les deux serveurs ? Arrêtez la deuxième instance.
+Inscrivez Alice sur le port 8080 et connectez-vous (Bruno), puis listez les utilisateurs sur le port 8081 avec ce jeton (modifiez l'URL de votre `GET /users` : `http://localhost:8081/users`). Le jeton est-il accepté ? Que contient la réponse ? Qu'en pense un client dont les requêtes sont réparties entre les deux serveurs ? Arrêtez la deuxième instance.
 
 > Le jeton est accepté par les deux instances : il suffit de connaître la clé pour le vérifier, sans rien mémoriser. C'est ce qui rend les jetons pratiques avec plusieurs serveurs. Les comptes, eux, restent chacun dans sa `Map`.
 
@@ -44,8 +44,8 @@ Inscrivez Alice sur le port 8080 et connectez-vous (Bruno), puis listez les util
 
 Toujours sur une seule instance :
 
-1. Exécutez deux fois **Créer objet (Alice)** : combien de lignes « tomates » pour Alice ? Lors d'un troc, laquelle faudra-t-il débiter ?
-2. Exécutez **Supprimer utilisateur** sur Alice (modifiez l'URL : `/users/1`), puis **Lister objets** : à qui appartiennent ses tomates ?
+1. Créez deux fois le même objet pour Alice (`POST /items`, 10 tomates) : combien de lignes « tomates » pour Alice ? Lors d'un troc, laquelle faudra-t-il débiter ?
+2. Supprimez Alice (`DELETE /users/1`), puis listez les objets (`GET /items`) : à qui appartiennent ses tomates ?
 3. Imaginez un bug dans `ItemService` qui oublie de vérifier le propriétaire, ou une quantité calculée à `-3`. Qu'est-ce qui l'empêcherait d'être enregistré ?
 
 ### Ce qu'il faut retenir
@@ -282,7 +282,7 @@ La base refuse (« Referential integrity constraint violation »). Faites de mê
 - [ ] `DELETE /users/1` sur Alice, qui possède des objets, répond selon votre choix (pas `500`), justifié dans un commentaire.
 - [ ] Les services n'ont (presque) pas changé : si vous avez dû beaucoup les modifier, c'est un bon sujet pour le checkpoint.
 
-> L'expérience `max-per-user` du TP 3 (trois fois **Créer objet (Alice)**) répond maintenant `409` dès la deuxième fois, pour une autre raison : changez le nom de l'objet entre deux exécutions pour la refaire.
+> L'expérience `max-per-user` du TP 3 (trois fois le même `POST /items` pour Alice) répond maintenant `409` dès la deuxième fois, pour une autre raison : changez le nom de l'objet entre deux exécutions pour la refaire.
 
 ## Erreurs fréquentes
 
@@ -309,7 +309,7 @@ La base refuse (« Referential integrity constraint violation »). Faites de mê
 
 ### Bonus 1 — Supprimer un objet engagé dans un troc
 
-La table `trades` a des clés étrangères vers `items`. Que se passe-t-il si on supprime un objet qui apparaît dans un troc ? Essayez avec **Supprimer objet**. Que faudrait-il répondre ? Implémentez-le.
+La table `trades` a des clés étrangères vers `items`. Que se passe-t-il si on supprime un objet qui apparaît dans un troc ? Essayez avec `DELETE /items/{id}`. Que faudrait-il répondre ? Implémentez-le.
 
 ### Bonus 2 — Une base jetable : le profil `demo`
 

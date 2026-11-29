@@ -46,7 +46,7 @@ Fabriquez l'application **telle qu'on la livrerait**, sous forme d'un fichier `.
 java -jar target/troc-api-0.0.1-SNAPSHOT.jar
 ```
 
-Ouvrez <http://localhost:8080/sandbox/config> (ou **Expérimentation > TP3 - Lire la configuration** dans Bruno) : `{"maxPerUser": 20}`.
+Ouvrez <http://localhost:8080/sandbox/config> (dans un navigateur, ou une requête `GET` dans Bruno) : `{"maxPerUser": 20}`.
 
 > *Le client* : « Pour la démonstration de demain, je voudrais une limite à 3 objets, pour montrer le message d'erreur. Mais en production, on garde 20. »
 
@@ -169,7 +169,7 @@ Pour définir une variable d'environnement dans IntelliJ : **Run > Edit Configur
 
 ### Vérifier
 
-- [ ] Avec `troc.item.max-per-user=2` dans le fichier, le troisième **Créer objet (Alice)** répond `409`, avec un message clair. Aucune ligne de Java n'a changé entre `20` et `2`.
+- [ ] Avec `troc.item.max-per-user=2` dans le fichier, le troisième `POST /items` pour Alice répond `409`, avec un message clair. Aucune ligne de Java n'a changé entre `20` et `2`.
 - [ ] La clé retirée du fichier, la valeur par défaut `20` s'applique.
 - [ ] Avec la variable d'environnement `TROC_ITEM_MAXPERUSER=1` dans la configuration de lancement, le deuxième objet d'Alice est refusé, alors que le fichier dit `20`. Retirez ensuite la variable.
 - [ ] `ItemService` ne contient pas le nombre `20`, ni la chaîne `"troc.item.max-per-user"`.

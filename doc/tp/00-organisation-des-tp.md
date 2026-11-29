@@ -132,4 +132,11 @@ Ce journal sert directement l'évaluation : il est la matière première pour **
 
 ## Tester les routes : Bruno
 
-Les routes sont testées avec [Bruno](https://www.usebruno.com/), un client HTTP dont les collections sont des fichiers texte versionnés dans le dépôt (dossier `bruno/`). La collection est rangée par dossiers : **Utilisateurs**, **Objets**, **Trocs**, **Authentification** (à partir du TP 5), et **Expérimentation** pour les routes temporaires des parties 1. Choisissez l'environnement **Local** (`baseUrl = http://localhost:8080`) en haut à droite.
+Les routes sont testées avec [Bruno](https://www.usebruno.com/), un client HTTP. Aucune requête n'est fournie : vous avez les supports de TP, les PDF des séances et les fiches, et **vous construisez vous-mêmes votre collection**, au fil des TP. Chaque fois qu'un TP ajoute une route, créez la requête qui la teste.
+
+- Créez la collection au TP 1, dans le dossier de votre projet : ses requêtes sont des fichiers texte, versionnés avec le code et partagés dans le groupe par git.
+- Créez un environnement **Local** avec une variable `baseUrl = http://localhost:8080`, et écrivez vos URL sous la forme `{{baseUrl}}/users`.
+- Rangez-la par dossiers, par exemple **Utilisateurs**, **Objets**, **Trocs**, **Authentification** (à partir du TP 5), et **Expérimentation** pour les routes temporaires des parties 1.
+- Gardez des requêtes réutilisables (créer Alice, créer Bob, créer un objet pour chacun…) : les données sont en mémoire jusqu'au TP 6, et la plupart des vérifications commencent par les recréer.
+
+Documentation : [Bruno — Getting Started](https://docs.usebruno.com/get-started/bruno-basics/create-a-collection).

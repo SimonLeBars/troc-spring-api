@@ -28,6 +28,11 @@ Le `pom.xml` doit refléter ce que les étudiants ont vu à un instant donné du
   `bruno/`, format texte `.bru`, un environnement `Local` avec `baseUrl`).
 - Quand une nouvelle route est ajoutée dans le TP, ajouter la requête correspondante dans
   `bruno/` (numérotée via `seq`) plutôt que de ne documenter que des commandes `curl`.
+- Cette collection `bruno/` est celle de la référence : les étudiants n'y ont **pas** accès. Ils
+  n'ont que les supports de TP, les PDF de chaque séance et les fiches, et créent eux-mêmes leurs
+  requêtes dans Bruno. Dans `doc/` (TP, fiches, diapos), ne jamais renvoyer au dossier `bruno/`
+  ni à une requête par son nom (« Créer objet (Alice) », « Expérimentation > … ») : désigner la
+  route (`POST /items` pour Alice) et dire de créer la requête quand une route apparaît.
 
 ## Supports de TP (`doc/`)
 

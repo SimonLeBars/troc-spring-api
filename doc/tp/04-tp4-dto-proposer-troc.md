@@ -190,14 +190,14 @@ En mémoire, un stream avec un ou plusieurs `filter` suffit (voir `findByOwnerId
 
 ### Vérifier
 
-Les données sont en mémoire : après chaque redémarrage, recréez-les. Dans Bruno :
+Les données sont en mémoire : après chaque redémarrage, recréez-les. Dans Bruno, ajoutez un dossier **Trocs** avec les nouvelles routes, puis :
 
-1. **Utilisateurs > Créer utilisateur** et **Créer un 2e utilisateur** (Alice 1, Bob 2) ;
-2. **Objets > Créer objet (Alice)** et **Créer objet (Bob)** (10 tomates, 5 carottes) ;
-3. **Trocs > Proposer troc** : `201`, `"status": "PROPOSED"` ;
-4. **Trocs > Consulter troc** et **Lister trocs d'un utilisateur** (`?userId=2`) : le troc apparaît aussi pour Bob, le destinataire.
+1. créez Alice et Bob (`id` 1 et 2) ;
+2. créez un objet pour chacun (10 tomates pour Alice, 5 carottes pour Bob) ;
+3. `POST /trades` : `201`, `"status": "PROPOSED"` ;
+4. `GET /trades/{id}` et `GET /trades?userId=2` : le troc apparaît aussi pour Bob, le destinataire.
 
-Puis modifiez le corps de **Proposer troc** pour provoquer chaque règle :
+Puis modifiez le corps de `POST /trades` pour provoquer chaque règle :
 
 | Modification du corps | Code attendu |
 |---|---|
@@ -209,7 +209,7 @@ Puis modifiez le corps de **Proposer troc** pour provoquer chaque règle :
 | `"status": "EXECUTED"`, `"id": 99` | `201`, troc `PROPOSED` avec un `id` choisi par le serveur |
 
 - [ ] Toutes les lignes du tableau ci-dessus répondent comme attendu.
-- [ ] Après une proposition, **Objets > Lister objets** montre des quantités inchangées.
+- [ ] Après une proposition, `GET /items` montre des quantités inchangées.
 - [ ] Avec la variable d'environnement `TROC_TRADE_MAXPENDING=1` (TP 3), la deuxième proposition d'Alice répond `409` ; retirez ensuite la variable.
 - [ ] Le choix de code de la règle 6 est justifié dans un commentaire.
 - [ ] `TradeController` reçoit un `ProposeTradeRequest`, jamais un `Trade`.

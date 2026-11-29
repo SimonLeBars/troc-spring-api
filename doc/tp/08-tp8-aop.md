@@ -39,7 +39,7 @@ Faites de même dans `ItemController` pour `itemService`. Relancez, et comparez 
 
 ### Étape 2 — Voir l'interception
 
-Posez un **point d'arrêt** sur la première ligne de `TradeService.accept` (clic dans la marge), lancez l'application en mode debug (icône d'insecte d'IntelliJ), et exécutez **Trocs > Accepter troc** dans Bruno (connecté en tant que destinataire du troc).
+Posez un **point d'arrêt** sur la première ligne de `TradeService.accept` (clic dans la marge), lancez l'application en mode debug (icône d'insecte d'IntelliJ), et envoyez `POST /trades/{id}/accept` depuis Bruno (connecté en tant que destinataire du troc).
 
 Pendant que l'exécution est arrêtée, remontez aussi la pile jusqu'au début de la requête : vous y croiserez une longue suite de `…Filter`. C'est Spring Security (TP 5), qui vérifie le jeton avant que la requête atteigne votre contrôleur.
 
@@ -236,17 +236,17 @@ C'est le **même proxy** que celui de `@Transactional` : il a maintenant deux co
 
 ### Vérifier
 
-Commencez par l'advice `@Before` seul : relancez, exécutez **Trocs > Lister trocs d'un utilisateur**, et vérifiez qu'une ligne apparaît avant d'écrire les deux autres advices.
+Commencez par l'advice `@Before` seul : relancez, envoyez `GET /trades?userId=1`, et vérifiez qu'une ligne apparaît avant d'écrire les deux autres advices.
 
 Puis repartez d'une base propre (arrêtez, supprimez `data/`, relancez) et, dans Bruno :
 
 1. inscrivez Alice et Bob, puis connectez-vous en tant qu'Alice ;
-2. **Créer objet (Alice)** (10 tomates), **Créer objet (Bob)** (5 carottes) ;
-3. **Proposer troc**, deux fois (trocs 1 et 2) ;
-4. connectez-vous en tant que Bob, puis **Accepter troc** sur le troc 1 ;
-5. **Accepter troc** sur le troc 2 (URL `/trades/2/accept`) : Bob n'a plus qu'une carotte ;
-6. connectez-vous en tant qu'Alice, puis **Refuser troc** sur le troc 2 : elle n'en est pas la destinataire ;
-7. **Consulter troc** (`GET /trades/1`).
+2. créez un objet pour Alice (10 tomates) et un pour Bob (5 carottes) ;
+3. `POST /trades`, deux fois (trocs 1 et 2) ;
+4. connectez-vous en tant que Bob, puis `POST /trades/1/accept` ;
+5. `POST /trades/2/accept` : Bob n'a plus qu'une carotte ;
+6. connectez-vous en tant qu'Alice, puis `POST /trades/2/reject` : elle n'en est pas la destinataire ;
+7. `GET /trades/1`.
 
 La console doit raconter cette histoire, au milieu des lignes SQL (voir les objectifs, plus `→ findById [1]` et `✓ findById : troc 1 EXECUTED` à la fin). Répondez ensuite, par écrit :
 
