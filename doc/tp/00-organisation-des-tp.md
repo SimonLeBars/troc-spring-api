@@ -46,6 +46,8 @@ Règles de l'expérimentation :
 
 Ainsi, la mise en place ne dépend **jamais** de l'expérimentation : on peut sauter l'une sans être bloqué dans l'autre.
 
+Le TP 6 (persistance) n'a pas d'expérimentation : on passe directement à la mise en place.
+
 ### Partie 2 — Mise en place (obligatoire)
 
 C'est l'implémentation propre du concept dans le projet. Elle donne :

@@ -12,55 +12,11 @@ Jusqu'ici, les données vivent dans des `Map` Java, dans la mémoire de l'applic
 
 [Spring Data JDBC](https://docs.spring.io/spring-data/relational/reference/jdbc.html) écrit pour nous les classes d'accès à la base : on déclare une **interface** de repository, Spring génère l'implémentation en SQL. C'est le moment où l'injection de dépendances du TP 1 paie : les services dépendent d'une interface, on change ce qui se cache derrière sans les réécrire.
 
----
-
-## Partie 1 — Expérimentation : les limites de la mémoire (facultative)
-
-**Vous pouvez passer à la partie 2 si vous savez répondre à ces questions :**
-
-- Qu'apporte une base de données par rapport à une `Map`, en dehors de la survie au redémarrage ?
-- Qu'est-ce qu'une clé étrangère, et que refuse-t-elle ?
-- Si le code vérifie déjà une règle (« le propriétaire existe »), à quoi sert une contrainte dans la base ?
-
-Cette partie n'ajoute aucun code : elle observe l'application telle qu'elle est.
-
-### Étape 1 — Redémarrer
-
-Inscrivez Alice et Bob dans Bruno, connectez-vous, créez leurs objets. Arrêtez l'application, relancez-la, listez les utilisateurs avec le même jeton. Puis essayez de vous reconnecter.
-
-### Étape 2 — Deux instances de l'application
-
-En production, une application tourne souvent sur **plusieurs serveurs** à la fois, pour encaisser la charge ou survivre à une panne. Simulons-le : lancez une deuxième instance sur un autre port (TP 3), dans un terminal, pendant que la première tourne dans IntelliJ. Définissez d'abord dans ce terminal la variable `TROC_JWT_SECRET`, avec **la même valeur** que dans IntelliJ (`export TROC_JWT_SECRET=…`, ou `$env:TROC_JWT_SECRET="…"` dans PowerShell) :
-
-```bash
-./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081
-```
-
-Inscrivez Alice sur le port 8080 et connectez-vous (Bruno), puis listez les utilisateurs sur le port 8081 avec ce jeton (modifiez l'URL de votre `GET /users` : `http://localhost:8081/users`). Le jeton est-il accepté ? Que contient la réponse ? Qu'en pense un client dont les requêtes sont réparties entre les deux serveurs ? Arrêtez la deuxième instance.
-
-> Le jeton est accepté par les deux instances : il suffit de connaître la clé pour le vérifier, sans rien mémoriser. C'est ce qui rend les jetons pratiques avec plusieurs serveurs. Les comptes, eux, restent chacun dans sa `Map`.
-
-### Étape 3 — Des données incohérentes
-
-Toujours sur une seule instance :
-
-1. Créez deux fois le même objet pour Alice (`POST /items`, 10 tomates) : combien de lignes « tomates » pour Alice ? Lors d'un troc, laquelle faudra-t-il débiter ?
-2. Supprimez Alice (`DELETE /users/1`), puis listez les objets (`GET /items`) : à qui appartiennent ses tomates ?
-3. Imaginez un bug dans `ItemService` qui oublie de vérifier le propriétaire, ou une quantité calculée à `-3`. Qu'est-ce qui l'empêcherait d'être enregistré ?
-
-### Ce qu'il faut retenir
-
-| Problème de la `Map` | Ce qu'apporte la base |
-|---|---|
-| Tout disparaît au redémarrage | les données sont écrites sur disque |
-| Chaque instance a sa propre `Map` | toutes les instances partagent la même base (c'était déjà le cœur du problème 1 du couplage fort, au TP 1) |
-| Seul le code vérifie les règles : un oubli, et la donnée incohérente est enregistrée | des **contraintes** (clé étrangère, `UNIQUE`, `CHECK`) refusent l'écriture, quel que soit le code qui la tente |
-
 > **La règle à retenir** : le code vérifie (pour répondre un code clair au client), la base garantit (pour que rien d'incohérent ne soit enregistré, même si le code se trompe).
 
 ---
 
-## Partie 2 — Mise en place : tout en base (obligatoire)
+## Mise en place : tout en base (obligatoire)
 
 ### Objectifs
 
