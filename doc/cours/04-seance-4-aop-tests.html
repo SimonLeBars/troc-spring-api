@@ -80,6 +80,12 @@
   .s-content .cards .v{ font-size:13.5px; color:var(--text-muted); line-height:1.45; }
   .s-content .memo{ margin-top:18px; padding:8px 14px; border-left:3px solid var(--green); background:var(--surface); font-size:13.5px; line-height:1.45; }
   .s-content .memo b{ font-family:var(--font-code); font-size:11.5px; color:var(--green-dark); margin-right:8px; }
+  /* Deux listes côte à côte */
+  .s-content .lists{ display:flex; gap:36px; }
+  .s-content .lists > div{ flex:1; min-width:0; }
+  .s-content .lists .label{ font-family:var(--font-code); font-size:12px; color:var(--green-dark); padding-bottom:6px; border-bottom:2px solid var(--green); }
+  .s-content .lists li{ flex-wrap:wrap; gap:4px 12px; }
+  .s-content .lists li span{ margin-left:0; }
 
   /* Code */
   .s-code{ padding:70px 80px 40px; }
@@ -205,7 +211,7 @@
     <div class="pageno">01</div>
   </section>
   <aside class="notes">
-    <p>Accueil. Déroulé : 30 min de théorie d'un seul bloc (≈ 13 min AOP, 17 min tests), pause, TP 8 (aspect), checkpoint #1 (10 min), TP 9 (tests), checkpoint #2. Les groupes qui ont pris de l'avance ont peut-être déjà commencé l'un ou l'autre.</p>
+    <p>Accueil. Déroulé : 35 min de théorie d'un seul bloc (≈ 13 min AOP, 17 min tests, 5 min de pièges et de base de test), pause, TP 8 (aspect) et TP 9 (tests) enchaînés sans checkpoint intermédiaire, checkpoint de fin de séance. Les groupes qui ont pris de l'avance ont peut-être déjà commencé l'un ou l'autre.</p>
     <p>Séance dense : annoncer dès maintenant l'ordre de priorité (diapo 04). Les groupes dont accept ne fonctionne pas encore peuvent quand même écrire l'aspect : il se branche sur n'importe quelle méthode de TradeService.</p>
   </aside>
 
@@ -232,19 +238,19 @@
   <!-- ============ 03 · SOMMAIRE ============ -->
   <section class="slide s-content">
     <div class="bar"></div>
-    <div class="tag">SOMMAIRE · 30 MIN DE THÉORIE</div>
+    <div class="tag">SOMMAIRE · 35 MIN DE THÉORIE</div>
     <h3>Au programme</h3>
     <ul>
       <li><b>01 · Le code qui se répète partout</b> <span>préoccupations transverses, vocabulaire, un aspect</span><span class="dur">13 min</span></li>
       <li><b>02 · Prouver que ça marche</b> <span>la pyramide, Mockito, MockMvc</span><span class="dur">17 min</span></li>
-      <li class="hl"><b>Puis · TP 8</b> <span>tracer chaque troc avec un aspect</span></li>
-      <li><b>03 · Checkpoint #1 : vers les tests</b> <span>log absent, base de test, lancer ses tests</span><span class="dur">10 min</span></li>
-      <li class="hl"><b>Puis · TP 9</b> <span>protéger les règles, puis checkpoint #2 et journal de bord</span></li>
+      <li><b>03 · Avant de se lancer</b> <span>log absent, base de test, lancer ses tests</span><span class="dur">5 min</span></li>
+      <li class="hl"><b>Puis · TP 8 et 9</b> <span>tracer chaque troc avec un aspect, puis protéger les règles</span></li>
+      <li><b>Fin de séance · Checkpoint</b> <span>bilan collectif et journal de bord</span></li>
     </ul>
     <div class="pageno">03</div>
   </section>
   <aside class="notes">
-    <p>Les parties 01 et 02 sont présentées d'un seul bloc, avant la pause. Le checkpoint #1 arrive quand les groupes ont globalement fini le TP 8. Dans chaque TP, l'expérimentation reste facultative, la mise en place obligatoire.</p>
+    <p>Les parties 01 à 03 sont présentées d'un seul bloc, avant la pause. Les TP 8 et 9 s'enchaînent ensuite sans checkpoint intermédiaire : chaque groupe avance à son rythme jusqu'au checkpoint de fin de séance. Dans chaque TP, l'expérimentation reste facultative, la mise en place obligatoire.</p>
   </aside>
 
   <!-- ============ 04 · PRIORITÉS ============ -->
@@ -277,6 +283,7 @@
         <div>Le vocabulaire de l'AOP</div>
         <div>Écrire un aspect</div>
         <div>Quand chaque advice s'exécute</div>
+        <div>Où sont les aspects ?</div>
       </div>
     </div>
     <div class="pageno">05</div>
@@ -491,7 +498,43 @@
     <p>Pour les curieux : « succès » dans le log ne veut pas forcément dire « commité ». Si notre aspect est à l'intérieur de la transaction, il journalise avant le COMMIT. L'ordre se règle avec @Order, hors programme.</p>
   </aside>
 
-  <!-- ============ 11 · SECTION 02 ============ -->
+  <!-- ============ 11 · OÙ SONT LES ASPECTS ============ -->
+  <section class="slide s-content compact">
+    <div class="bar"></div>
+    <div class="tag">01 · AU-DELÀ DU LOG</div>
+    <h3>Où sont les aspects ?</h3>
+    <div class="lists">
+      <div>
+        <div class="label">DÉJÀ ÉCRITS PAR SPRING · UNE ANNOTATION</div>
+        <ul>
+          <li><b>@Transactional</b> <span>BEGIN, puis COMMIT ou ROLLBACK (séance 3)</span></li>
+          <li><b>@PreAuthorize</b> <span>vérifier un rôle avant l'appel (bonus du TP 5)</span></li>
+          <li><b>@Cacheable</b> <span>résultat déjà connu : la méthode n'est pas appelée</span></li>
+          <li><b>@Async</b> <span>la méthode s'exécute dans un autre thread</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="label">À ÉCRIRE SOI-MÊME · UNE CLASSE @Aspect</div>
+        <ul>
+          <li><b>Journalisation</b> <span>chaque troc tracé : le TP 8</span></li>
+          <li><b>Chronométrage</b> <span>@Around, le bonus du TP 8</span></li>
+          <li><b>Audit métier</b> <span>« Alice a accepté le troc 42 », dans une table</span></li>
+          <li><b>Annotation maison</b> <span>@Timed, @VerifierProprietaire… posée méthode par méthode</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="memo"><b>BON CANDIDAT</b>Le même comportement partout, qui n'a besoin que de la méthode, de ses arguments, de son résultat ou de son exception. S'il doit connaître l'intérieur de la méthode, c'est du métier : il reste dans le service.</div>
+    <div class="pageno">11</div>
+  </section>
+  <aside class="notes">
+    <p>Une minute, en survol : le but est de reconnaître le mécanisme, pas d'apprendre ces annotations. Toutes reposent sur le proxy de la diapo précédente, donc avec les mêmes pièges (appel interne, méthode non publique).</p>
+    <p>@Async, question fréquente : deux requêtes simultanées s'exécutent déjà en parallèle, chacune dans son thread Tomcat. Mais dans une requête, tout est séquentiel : le contrôleur attend le service. @Async fait rendre la main tout de suite à l'appelant, et la méthode s'exécute dans un autre thread (ex. envoyer un e-mail de confirmation après accept sans faire attendre le client). Il faut @EnableAsync. Dans l'autre thread, on perd la transaction et l'utilisateur connecté, et l'appelant ne voit pas les exceptions.</p>
+    <p>Audit et log ne sont pas la même chose : le log est technique, pour l'équipe qui exploite l'application ; l'audit est une exigence fonctionnelle, parfois légale (qui a fait quoi, quand), conservée en base.</p>
+    <p>Autres exemples si la question vient : @Retryable (réessayer un appel à un service externe qui ne répond pas, intégré à Spring Framework 7), limiter le nombre de propositions par minute, traduire les exceptions techniques en exceptions métier (Spring le fait déjà pour les repositories avec DataAccessException).</p>
+    <p>Contre-exemple : la règle « on ne troque pas son propre objet » n'a rien à faire dans un aspect, même si elle revient souvent. Cachée dans un aspect, personne ne la trouvera en lisant TradeService.</p>
+  </aside>
+
+  <!-- ============ 12 · SECTION 02 ============ -->
   <section class="slide s-section">
     <div class="tag">PARTIE 02 · 17 MIN</div>
     <div class="num">02</div>
@@ -504,13 +547,13 @@
         <div>Un test d'intégration avec MockMvc</div>
       </div>
     </div>
-    <div class="pageno">11</div>
+    <div class="pageno">12</div>
   </section>
   <aside class="notes">
     <p>Un test, c'est du code qui vérifie du code, et qu'on relance en une seconde après chaque modification. C'est le filet de sécurité de la séance 5, en autonomie.</p>
   </aside>
 
-  <!-- ============ 12 · PYRAMIDE ============ -->
+  <!-- ============ 13 · PYRAMIDE ============ -->
   <section class="slide s-diagram">
     <div class="bar"></div>
     <div class="tag">02 · STRATÉGIE</div>
@@ -541,14 +584,14 @@
       <text class="t tm" x="504" y="224">millisecondes · beaucoup de tests</text>
     </svg>
     <div class="caption">Plus on monte, plus le test est <b>réaliste</b>, mais <b>lent</b> et difficile à diagnostiquer quand il échoue.</div>
-    <div class="pageno">12</div>
+    <div class="pageno">13</div>
   </section>
   <aside class="notes">
     <p>Un test unitaire qui échoue désigne une méthode. Un test d'intégration qui échoue peut venir du JSON, du contrôleur, du service, du SQL… C'est pour ça qu'on en veut moins, mais qu'il en faut.</p>
     <p>Le sommet, c'est ce qu'ils font depuis la séance 2 avec curl et leurs fichiers de requêtes. Utile, mais personne ne le relance après chaque modification.</p>
   </aside>
 
-  <!-- ============ 13 · INJECTION = TESTABLE ============ -->
+  <!-- ============ 14 · INJECTION = TESTABLE ============ -->
   <section class="slide s-code compare">
     <div class="bar"></div>
     <div class="tag">02 · RAPPEL SÉANCE 1</div>
@@ -591,7 +634,7 @@
       </div>
     </div>
     <div class="caption">Le service ne sait pas qu'il parle à un <b>faux repository</b> : il ne dépend que de l'interface. Mockito écrit le faux pour nous.</div>
-    <div class="pageno">13</div>
+    <div class="pageno">14</div>
   </section>
   <aside class="notes">
     <p>C'est l'argument gardé depuis la séance 1 : « impossible à tester ». Le voici. Avec new InMemoryUserRepository() dans le service, aucun moyen de lui glisser autre chose.</p>
@@ -599,7 +642,7 @@
     <p>Aucune trace de Spring dans ce test : pas de contexte, pas de base. Il s'exécute en quelques millisecondes. Signatures (create, constructeur de User) à adapter au code du groupe.</p>
   </aside>
 
-  <!-- ============ 14 · TEST UNITAIRE ============ -->
+  <!-- ============ 15 · TEST UNITAIRE ============ -->
   <section class="slide s-code dense">
     <div class="bar"></div>
     <div class="tag">02 · UNITAIRE</div>
@@ -626,7 +669,7 @@
 }</pre>
     </div>
     <div class="caption"><b>Given / when / then</b> : la situation, l'action, le résultat attendu. proposedTrade est une petite méthode utilitaire du test.</div>
-    <div class="pageno">14</div>
+    <div class="pageno">15</div>
   </section>
   <aside class="notes">
     <p>Le scénario est celui de l'expérience de la séance 3 : Bob a donné ses courgettes ailleurs entre la proposition et l'acceptation.</p>
@@ -635,7 +678,7 @@
     <p>Mockito est strict : un when(…) jamais utilisé fait échouer le test. C'est voulu, ça signale un test qui ne teste pas ce qu'il croit.</p>
   </aside>
 
-  <!-- ============ 15 · TEST D'INTÉGRATION ============ -->
+  <!-- ============ 16 · TEST D'INTÉGRATION ============ -->
   <section class="slide s-code dense">
     <div class="bar"></div>
     <div class="tag">02 · INTÉGRATION</div>
@@ -662,7 +705,7 @@
 }</pre>
     </div>
     <div class="caption">Contrôleur, JSON, service, repository, SQL : <b>toute la chaîne</b> est traversée, comme avec curl.</div>
-    <div class="pageno">15</div>
+    <div class="pageno">16</div>
   </section>
   <aside class="notes">
     <p>@Autowired : jusqu'ici on n'en avait jamais eu besoin, l'injection par constructeur suffisait. Ici c'est JUnit, pas Spring, qui crée l'objet de test : il faut marquer explicitement ce qu'on veut recevoir. C'est l'usage courant dans les tests, et le seul endroit du cours où on l'utilise.</p>
@@ -672,7 +715,7 @@
     <p>Depuis le TP 5, toute requête sans jeton répond 401 : .with(jwt()) (spring-security-test) simule un utilisateur connecté, avec le subject choisi par le test (jwt().jwt(j -&gt; j.subject("2"))). Ne pas utiliser @WithMockUser : il ne fournit pas de Jwt, et @AuthenticationPrincipal Jwt recevrait null.</p>
   </aside>
 
-  <!-- ============ 16 · QUE TESTER OÙ ============ -->
+  <!-- ============ 17 · QUE TESTER OÙ ============ -->
   <section class="slide s-content">
     <div class="bar"></div>
     <div class="tag">02 · QUE TESTER, ET OÙ ?</div>
@@ -684,7 +727,7 @@
       <li><b>La transaction</b> <span>échec au milieu, stocks intacts : l'expérience de la séance 3 → intégration</span></li>
       <li class="hl"><b>Pour le projet</b> <span>chaque test porte le nom de la règle qu'il protège</span></li>
     </ul>
-    <div class="pageno">16</div>
+    <div class="pageno">17</div>
   </section>
   <aside class="notes">
     <p>Critère de notation « détail des choix techniques » : pouvoir dire pourquoi tel test est unitaire et tel autre d'intégration est exactement ce qu'on attend.</p>
@@ -692,36 +735,12 @@
     <p>Le test du rollback est un excellent bonus : il transforme l'expérience manuelle de la séance 3 en preuve reproductible.</p>
   </aside>
 
-  <!-- ============ 17 · TP 8 ============ -->
-  <section class="slide s-close">
-    <div class="bar"></div>
-    <div class="tag">TP 8 · 08-tp8-aop.md</div>
-    <h2>Place au TP 8</h2>
-    <div class="grid two">
-      <div class="card opt">
-        <div class="k">PARTIE 1 · EXPÉRIMENTATION · FACULTATIVE</div>
-        <div class="v">Observer le proxy de @Transactional, voir l'interception, puis journaliser à la main.<br><br>À sauter si vous savez expliquer : ce qu'est une préoccupation transverse, comment Spring agit autour d'une méthode sans la modifier, pourquoi <code>this.methode()</code> n'est jamais intercepté.</div>
-      </div>
-      <div class="card">
-        <div class="k">PARTIE 2 · MISE EN PLACE · OBLIGATOIRE</div>
-        <div class="v">spring-boot-starter-aspectj, puis <b>TradeLoggingAspect</b> : chaque appel à TradeService, chaque succès, chaque échec.<br><br>Proposer, accepter, puis accepter sans stock : la console raconte l'histoire.</div>
-      </div>
-    </div>
-    <div class="memo"><b>EN AVANCE ?</b>TP 9 (tests), ou bonus : chronométrer avec @Around, annotation maison.</div>
-    <div class="pageno">17</div>
-  </section>
-  <aside class="notes">
-    <p>Diapo projetée pendant le TP 8. Checkpoint #1 quand tout le monde a globalement fini : pourquoi un log n'apparaît pas, puis préparer les tests.</p>
-    <p>Durée indicative : 45 à 60 min, plus court que d'habitude pour laisser de la place aux tests. Ajouter @AfterReturning (succès, avec le statut du troc retourné) fait partie du noyau dans le support.</p>
-    <p>Répartition possible dans un groupe de 4 : deux sur l'aspect, deux qui préparent déjà la base de test (application-test.properties, dépendances), voir diapo 20.</p>
-  </aside>
-
-  <!-- ============ 18 · SECTION CHECKPOINT ============ -->
+  <!-- ============ 18 · SECTION 03 ============ -->
   <section class="slide s-section">
-    <div class="tag">PARTIE 03 · CHECKPOINT #1 · 10 MIN</div>
+    <div class="tag">PARTIE 03 · 5 MIN</div>
     <div class="num">03</div>
     <div>
-      <h2>Vers les tests</h2>
+      <h2>Avant de se lancer</h2>
       <div class="list">
         <div>Le log n'apparaît pas : pourquoi ?</div>
         <div>Une base rien que pour les tests</div>
@@ -731,7 +750,7 @@
     <div class="pageno">18</div>
   </section>
   <aside class="notes">
-    <p>Faire remonter les blocages des groupes avant de projeter la diapo suivante.</p>
+    <p>Partie placée avant les TP faute de checkpoint intermédiaire : elle donne aux groupes les réflexes pour se débloquer seuls. Y renvoyer quand un groupe appelle à l'aide.</p>
   </aside>
 
   <!-- ============ 19 · PIÈGES AOP ============ -->
@@ -773,10 +792,37 @@
     <p>Même package : le test peut accéder aux méthodes package-private, et IntelliJ range les tests à côté de leur classe.</p>
   </aside>
 
-  <!-- ============ 21 · SYNTHÈSE ============ -->
+  <!-- ============ 21 · TP 8 ET 9 ============ -->
   <section class="slide s-close">
     <div class="bar"></div>
-    <div class="tag">JOUR 4 · SYNTHÈSE</div>
+    <div class="tag">08-tp8-aop.md &nbsp;·&nbsp; 09-tp9-tests.md</div>
+    <h2>Place aux TP 8 et 9</h2>
+    <div class="grid two">
+      <div class="card">
+        <div class="k">TP 8 · AOP</div>
+        <div class="v">spring-boot-starter-aspectj, puis <b>TradeLoggingAspect</b> : chaque appel à TradeService, chaque succès, chaque échec.<br><br>Proposer, accepter, puis accepter sans stock : la console raconte l'histoire.</div>
+      </div>
+      <div class="card">
+        <div class="k">TP 9 · TESTS</div>
+        <div class="v"><b>TradeServiceTest</b> : trois règles d'acceptation avec Mockito, puis un test d'intégration MockMvc sur /users ou /trades.<br><br>Supprimer l'appel à checkStock : quel test passe au rouge ? Puis le remettre.</div>
+      </div>
+    </div>
+    <div class="memo"><b>PRIORITÉS</b>Aspect, tests unitaires, test d'intégration : si le temps manque, on coupe par le bas (diapo 04). Expérimentations facultatives.<br><b>EN AVANCE ?</b>@Around, annotation maison, tester le rollback, un vrai jeton de bout en bout, annexe 1 (OpenAPI). <b>FIN</b>Checkpoint et journal de bord.</div>
+    <div class="pageno">21</div>
+  </section>
+  <aside class="notes">
+    <p>Diapo projetée pendant tout le temps de TP, jusqu'au checkpoint de fin de séance. Pas de checkpoint intermédiaire : les groupes enchaînent les deux TP à leur rythme. Durée indicative : environ 2 h 45 pour les deux (225 min moins la théorie, la pause et le checkpoint final) : TP 8 en 45 à 60 min, plus court que d'habitude pour laisser de la place aux tests, TP 9 en 60 à 75 min. Ajouter @AfterReturning (succès, avec le statut du troc retourné) fait partie du noyau dans le support.</p>
+    <p>Repère de rythme en circulant entre les groupes : aspect terminé au premier tiers du temps de TP. Un groupe encore dessus à ce moment est à aider en priorité (diapo 04), puis passe aux tests sans les expérimentations.</p>
+    <p>Répartition possible dans un groupe de 4 : deux sur l'aspect, deux qui attaquent le TP 9 par la base de test (application-test.properties, dépendances, diapo 20).</p>
+    <p>TP 9 : les trois règles suggérées dans le support : stock insuffisant (409, rien d'écrit), mauvais destinataire (403), troc déjà exécuté (409). Plus le cas nominal si le temps le permet.</p>
+    <p>L'expérience montre l'intérêt du test : une régression introduite volontairement est détectée en une seconde, avec un message qui pointe la règle cassée.</p>
+    <p>Sécurité : les tests d'intégration sont écrits avec .with(jwt()) dès le départ. Le support ajoute deux cas : 401 sans jeton, 403 quand un utilisateur qui n'est pas le destinataire accepte le troc. Le bonus « test de bout en bout » traverse la vraie chaîne : inscription, POST /auth/token, puis requête avec l'en-tête Bearer.</p>
+  </aside>
+
+  <!-- ============ 22 · SYNTHÈSE ============ -->
+  <section class="slide s-close">
+    <div class="bar"></div>
+    <div class="tag">CHECKPOINT · FIN DE SÉANCE</div>
     <h2>Ce qu'il faut retenir</h2>
     <div class="quote">Écrire une fois ce qui se répète, prouver ce qui compte.</div>
     <div class="grid four">
@@ -798,37 +844,13 @@
       </div>
     </div>
     <div class="memo"><b>SÉANCE 5</b>Autonomie en groupe sur le projet. Supports et tests sont vos filets.</div>
-    <div class="pageno">21</div>
-  </section>
-  <aside class="notes">
-    <p>Synthèse avant de lancer le TP 9. Elle sera reprise au checkpoint #2 pour le bilan.</p>
-    <p>Annonce séance 5 : pas d'intervenant présent, les groupes sont autonomes. Rappeler où trouver les supports, les critères de notation, et qu'un projet qui passe ses tests avant chaque commit est un projet qu'on peut modifier sans peur à plusieurs.</p>
-    <p>Fil des quatre séances : IoC (séance 1) → configuration (2) → transactions par proxy (3) → aspects et tests (4). Tout repose sur le conteneur et l'injection par constructeur.</p>
-  </aside>
-
-  <!-- ============ 22 · TP 9 ============ -->
-  <section class="slide s-close">
-    <div class="bar"></div>
-    <div class="tag">TP 9 · 09-tp9-tests.md</div>
-    <h2>Place au TP 9</h2>
-    <div class="grid two">
-      <div class="card opt">
-        <div class="k">PARTIE 1 · EXPÉRIMENTATION · FACULTATIVE</div>
-        <div class="v">Trouver une régression cachée, à la main puis avec un test tout fait.<br><br>À sauter si vous savez expliquer : ce qu'est un mock et pourquoi l'injection permet d'en utiliser un, pourquoi il faut voir un test échouer au moins une fois.</div>
-      </div>
-      <div class="card">
-        <div class="k">PARTIE 2 · MISE EN PLACE · OBLIGATOIRE</div>
-        <div class="v"><b>TradeServiceTest</b> : trois règles d'acceptation avec Mockito, puis un test d'intégration MockMvc sur /users ou /trades.<br><br>Supprimer l'appel à checkStock : quel test passe au rouge ? Puis le remettre.</div>
-      </div>
-    </div>
-    <div class="memo"><b>EN AVANCE ?</b>Bonus : tester le rollback, un vrai jeton de bout en bout, annexe 1 (OpenAPI). <b>FIN DE SÉANCE</b>Checkpoint #2 : bilan, puis 5 min de journal de bord.</div>
     <div class="pageno">22</div>
   </section>
   <aside class="notes">
-    <p>Diapo projetée pendant tout le TP 9. Durée indicative : 60 à 75 min. Les trois règles suggérées dans le support : stock insuffisant (409, rien d'écrit), mauvais destinataire (403), troc déjà exécuté (409). Plus le cas nominal si le temps le permet.</p>
-    <p>L'expérience montre l'intérêt du test : une régression introduite volontairement est détectée en une seconde, avec un message qui pointe la règle cassée.</p>
-    <p>Sécurité : les tests d'intégration sont écrits avec .with(jwt()) dès le départ. Le support ajoute deux cas : 401 sans jeton, 403 quand un utilisateur qui n'est pas le destinataire accepte le troc. Le bonus « test de bout en bout » traverse la vraie chaîne : inscription, POST /auth/token, puis requête avec l'en-tête Bearer.</p>
-    <p>Journal de bord : laisser 5 minutes en fin de checkpoint #2 pour le compléter (ce qui a bloqué, ce que vous feriez autrement ou plus tôt, ce qui a bien marché, ce qui était fluide). Faire citer une ou deux entrées à voix haute : ce qui a bloqué aujourd'hui sert de point de départ au rappel de la prochaine séance.</p>
+    <p>Checkpoint de fin de séance (5 à 10 min) : bilan collectif appuyé sur cette synthèse. Faire remonter les blocages rencontrés (la diapo des pièges courants sert de grille), et poser la question du TP 9 : quel test est passé au rouge quand vous avez supprimé checkStock ? Rappeler l'ordre de priorité : il est normal de ne pas avoir fini le test d'intégration, la séance 5 sert à rattraper.</p>
+    <p>Journal de bord : laisser 5 minutes pour le compléter (ce qui a bloqué, ce que vous feriez autrement ou plus tôt, ce qui a bien marché, ce qui était fluide). Faire citer une ou deux entrées à voix haute : ce qui a bloqué aujourd'hui sert de point de départ au rappel de la prochaine séance.</p>
+    <p>Annonce séance 5 : pas d'intervenant présent, les groupes sont autonomes. Rappeler où trouver les supports, les critères de notation, et qu'un projet qui passe ses tests avant chaque commit est un projet qu'on peut modifier sans peur à plusieurs.</p>
+    <p>Fil des quatre séances : IoC (séance 1) → configuration (2) → transactions par proxy (3) → aspects et tests (4). Tout repose sur le conteneur et l'injection par constructeur.</p>
   </aside>
 
   <!-- ============ 23 · BONUS @AROUND ============ -->

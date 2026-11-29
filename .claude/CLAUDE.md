@@ -38,7 +38,8 @@ Le `pom.xml` doit refléter ce que les étudiants ont vu à un instant donné du
   `X` = numéro du TP), plus `00-organisation-des-tp.md` et `00-initialisation.md`.
 - Annexes : `annexe-N-concept.md`, des bonus rattachés à un TP (ex. annexe 1 = OpenAPI, bonus du TP 1),
   sans partie expérimentation (concept en bref, mise en place, bonus), listées à part dans
-  `00-organisation-des-tp.md`.
+  `00-organisation-des-tp.md`. Exception : une démonstration facultative, sans code Java, quand
+  le concept se montre directement (annexe 2 = index, démonstration dans la console H2).
 - Chaque TP a deux parties :
   - **Expérimentation (facultative)** : faire ressentir le problème que le concept résout, en le
     provoquant. Commence par des questions qui permettent aux étudiants expérimentés de la sauter.

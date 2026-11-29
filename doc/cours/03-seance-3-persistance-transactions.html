@@ -205,7 +205,7 @@
     <div class="pageno">01</div>
   </section>
   <aside class="notes">
-    <p>Accueil. Déroulé : 30 min de théorie d'un seul bloc (≈ 15 min persistance, 15 min transactions), pause, TP 6, checkpoint #1 (10 min), TP 7, checkpoint #2. Rythme indicatif : les groupes en avance continuent sur les TP suivants.</p>
+    <p>Accueil. Déroulé : 40 min de théorie d'un seul bloc (≈ 15 min persistance, 15 min transactions, 10 min de pièges, de contraintes et d'index), pause, TP 6 et 7 enchaînés sans checkpoint intermédiaire, checkpoint de fin de séance. Rythme indicatif : les groupes en avance continuent sur les TP suivants.</p>
     <p>Faire lever la main aux groupes dont le TP 5 (sécurité) n'est pas terminé : c'est le prérequis de la séance, les TP 6 à 9 supposent la sécurité en place. Ils le terminent d'abord, en mémoire. Idem pour POST /trades, moins bloquant : la persistance de users et items suit exactement le même schéma, et trades vient ensuite.</p>
   </aside>
 
@@ -232,19 +232,19 @@
   <!-- ============ 03 · SOMMAIRE ============ -->
   <section class="slide s-content">
     <div class="bar"></div>
-    <div class="tag">SOMMAIRE · 30 MIN DE THÉORIE</div>
+    <div class="tag">SOMMAIRE · 40 MIN DE THÉORIE</div>
     <h3>Au programme</h3>
     <ul>
       <li><b>01 · Des données qui survivent</b> <span>Spring Data JDBC, schéma, entité et repository</span><span class="dur">15 min</span></li>
       <li><b>02 · Tout ou rien</b> <span>cycle de vie d'un troc, @Transactional, pièges</span><span class="dur">15 min</span></li>
-      <li class="hl"><b>Puis · TP 6</b> <span>users, items et trades en base H2</span></li>
-      <li><b>03 · Checkpoint #1 : vers l'acceptation</b> <span>pièges du mapping, ce que la base garantit</span><span class="dur">10 min</span></li>
-      <li class="hl"><b>Puis · TP 7</b> <span>accepter un troc, puis checkpoint #2 et journal de bord</span></li>
+      <li><b>03 · Avant de se lancer</b> <span>pièges du mapping, contraintes, index</span><span class="dur">10 min</span></li>
+      <li class="hl"><b>Puis · TP 6 et 7</b> <span>users, items et trades en base H2, puis accepter un troc</span></li>
+      <li><b>Fin de séance · Checkpoint</b> <span>bilan collectif et journal de bord</span></li>
     </ul>
     <div class="pageno">03</div>
   </section>
   <aside class="notes">
-    <p>Les parties 01 et 02 sont présentées d'un seul bloc, avant la pause. Le checkpoint #1 arrive quand les groupes ont globalement fini le TP 6. Dans chaque TP, l'expérimentation reste facultative, la mise en place obligatoire.</p>
+    <p>Les parties 01 à 03 sont présentées d'un seul bloc, avant la pause. Les TP 6 et 7 s'enchaînent ensuite sans checkpoint intermédiaire : chaque groupe avance à son rythme jusqu'au checkpoint de fin de séance. Dans chaque TP, l'expérimentation reste facultative, la mise en place obligatoire.</p>
   </aside>
 
   <!-- ============ 04 · SECTION 01 ============ -->
@@ -453,7 +453,7 @@ spring.h2.console.enabled=true
   <aside class="notes">
     <p>Toutes les flèches pointent vers une clé primaire : une clé étrangère dit « cette valeur doit exister là-bas ». Impossible d'enregistrer un objet dont le propriétaire n'existe pas, même avec un bug dans le code.</p>
     <p>trades référence deux fois users et deux fois items : c'est normal, un troc a deux participants et deux objets.</p>
-    <p>CHECK et UNIQUE : on y revient au checkpoint #1, ce sont des filets de sécurité qui serviront pendant la preuve du TP 7.</p>
+    <p>CHECK et UNIQUE : on y revient en partie 03, ce sont des filets de sécurité qui serviront pendant la preuve du TP 7.</p>
   </aside>
 
   <!-- ============ 09 · SCHEMA.SQL ============ -->
@@ -483,7 +483,7 @@ spring.h2.console.enabled=true
   </section>
   <aside class="notes">
     <p>IDENTITY : c'est la base qui attribue l'identifiant à l'insertion. Fini le compteur Java des repositories en mémoire.</p>
-    <p>La table s'appelle users et non user : USER est un mot réservé en SQL (et dans H2). Erreur classique, elle reviendra au checkpoint.</p>
+    <p>La table s'appelle users et non user : USER est un mot réservé en SQL (et dans H2). Erreur classique, elle revient dans la diapo des pièges courants.</p>
     <p>Corollaire de IF NOT EXISTS : modifier une table existante ne marchera pas en éditant le CREATE. Pendant le cours, le plus simple est de supprimer le dossier data/ et de redémarrer. En entreprise, on utiliserait un outil de migration (Flyway, Liquibase).</p>
   </aside>
 
@@ -765,51 +765,25 @@ spring.h2.console.enabled=true
     <p>Garder la transaction courte : pas d'appel réseau ni d'attente à l'intérieur, elle bloque des lignes pendant ce temps.</p>
   </aside>
 
-  <!-- ============ 18 · TP 6 ============ -->
-  <section class="slide s-close">
-    <div class="bar"></div>
-    <div class="tag">TP 6 · 06-tp6-persistance.md</div>
-    <h2>Place au TP 6</h2>
-    <div class="grid two">
-      <div class="card opt">
-        <div class="k">PARTIE 1 · EXPÉRIMENTATION · FACULTATIVE</div>
-        <div class="v">Observer les limites de la mémoire : redémarrer, lancer deux instances, obtenir des données incohérentes.<br><br>À sauter si vous savez expliquer : ce qu'apporte une base au-delà du redémarrage, ce que refuse une clé étrangère, à quoi sert une contrainte si le code vérifie déjà.</div>
-      </div>
-      <div class="card">
-        <div class="k">PARTIE 2 · MISE EN PLACE · OBLIGATOIRE</div>
-        <div class="v">H2 et schema.sql, puis <b>users</b> (avec password_hash), <b>items</b> et <b>trades</b> en Spring Data JDBC. Supprimer les classes en mémoire.<br><br>Redémarrer : données et comptes sont toujours là, visibles dans /h2-console.</div>
-      </div>
-    </div>
-    <div class="memo"><b>EN AVANCE ?</b>TP 7 (transactions), ou bonus : data.sql, profil demo, dater les trocs.</div>
-    <div class="pageno">18</div>
-  </section>
-  <aside class="notes">
-    <p>Diapo projetée pendant le TP 6. Checkpoint #1 quand tout le monde a globalement fini : les pièges du mapping, puis l'acceptation du troc.</p>
-    <p>Durée indicative : 60 à 75 min. Le support de TP détaille l'ordre conseillé : users d'abord (le plus simple), puis items (la clé étrangère), puis trades.</p>
-    <p>Répartition possible dans un groupe de 4 : une personne sur le schéma SQL, les autres sur une fonctionnalité chacune. Le schéma doit être fini en premier.</p>
-    <p>Les requêtes Bruno de la séance 2 servent de non-régression : tout doit répondre pareil qu'avant, connexion comprise (le jeton reste valable après un redémarrage, mais le compte doit maintenant exister en base).</p>
-    <p>Sécurité : findByUsername devient une requête dérivée (Optional&lt;User&gt;), sans code. Pour /h2-console : l'ouvrir dans la SecurityFilterChain (/h2-console/**) et autoriser les cadres avec headers(h -&gt; h.frameOptions(f -&gt; f.sameOrigin())), sinon page blanche.</p>
-  </aside>
-
-  <!-- ============ 19 · SECTION CHECKPOINT ============ -->
+  <!-- ============ 18 · SECTION 03 ============ -->
   <section class="slide s-section">
-    <div class="tag">PARTIE 03 · CHECKPOINT #1 · 10 MIN</div>
+    <div class="tag">PARTIE 03 · 10 MIN</div>
     <div class="num">03</div>
     <div>
-      <h2>Vers l'acceptation</h2>
+      <h2>Avant de se lancer</h2>
       <div class="list">
         <div>Les pièges du mapping</div>
         <div>Ce que la base garantit</div>
-        <div>L'expérience du TP 7</div>
+        <div>Les index</div>
       </div>
     </div>
-    <div class="pageno">19</div>
+    <div class="pageno">18</div>
   </section>
   <aside class="notes">
-    <p>Faire remonter les blocages des groupes avant de projeter la diapo suivante : souvent, ils sont tous dedans.</p>
+    <p>Partie placée avant les TP faute de checkpoint intermédiaire : elle donne aux groupes les réflexes pour se débloquer seuls. Y renvoyer quand un groupe appelle à l'aide.</p>
   </aside>
 
-  <!-- ============ 20 · PIÈGES MAPPING ============ -->
+  <!-- ============ 19 · PIÈGES MAPPING ============ -->
   <section class="slide s-content">
     <div class="bar"></div>
     <div class="tag">03 · PIÈGES COURANTS</div>
@@ -822,7 +796,7 @@ spring.h2.console.enabled=true
       <li><b>Failed to instantiate Item</b> <span>pas de constructeur utilisable : en ajouter un sans argument</span></li>
       <li><b>Rien dans /h2-console</b> <span>pas la même URL que spring.datasource.url</span></li>
     </ul>
-    <div class="pageno">20</div>
+    <div class="pageno">19</div>
   </section>
   <aside class="notes">
     <p>Les messages réels sont plus longs : chercher la dernière ligne « Caused by » de la pile d'exception, c'est presque toujours elle qui dit la vérité.</p>
@@ -830,30 +804,152 @@ spring.h2.console.enabled=true
     <p>Schéma modifié qui ne s'applique pas : supprimer le dossier data/ et redémarrer (cf. diapo 09).</p>
   </aside>
 
-  <!-- ============ 21 · CE QUE LA BASE GARANTIT ============ -->
+  <!-- ============ 20 · CE QUE LA BASE GARANTIT ============ -->
   <section class="slide s-content">
     <div class="bar"></div>
-    <div class="tag">03 · CONTRAINTES ET INDEX</div>
+    <div class="tag">03 · CONTRAINTES</div>
     <h3>Le code vérifie, la base garantit</h3>
     <ul>
       <li><b>FOREIGN KEY</b> <span>supprimer un utilisateur qui a des objets est refusé : 409 ou suppression en cascade ?</span></li>
       <li><b>CHECK ≥ 0</b> <span>aucun stock négatif, même si le code oublie une vérification</span></li>
       <li><b>UNIQUE</b> <span>une seule ligne « tomates » par utilisateur : le crédit ajoute à l'existante</span></li>
-      <li><b>INDEX</b> <span>GET /trades?userId= lit trades par participant : à indexer</span></li>
       <li class="hl"><b>À justifier</b> <span>chaque contrainte et chaque index : c'est noté dans le projet</span></li>
     </ul>
-    <div class="pageno">21</div>
+    <div class="pageno">20</div>
   </section>
   <aside class="notes">
     <p>FK : DELETE /users/1 alors qu'il possède des objets → la base lève une exception d'intégrité → 500 si on ne fait rien. Aux groupes de choisir : vérifier et renvoyer 409, ou supprimer d'abord ses objets. Les deux se défendent.</p>
-    <p>Index : CREATE INDEX IF NOT EXISTS idx_trades_recipient ON trades(recipient_id); idem sur proposer_id. Un index accélère les lectures mais ralentit un peu les écritures : on indexe ce qu'on interroge. Selon le SGBD, une clé étrangère n'est pas indexée automatiquement (PostgreSQL ne le fait pas, H2 si).</p>
-    <p>Transition vers le TP 7 : la contrainte CHECK va servir de déclencheur dans l'expérience.</p>
+    <p>« Chaque index » : une contrainte garantit, un index ne garantit rien, il accélère. C'est l'objet des deux diapos suivantes.</p>
+    <p>À rappeler en lançant le TP 7 : la contrainte CHECK va servir de déclencheur dans l'expérience.</p>
   </aside>
 
-  <!-- ============ 22 · SYNTHÈSE ============ -->
+  <!-- ============ 21 · UN INDEX ============ -->
+  <section class="slide s-diagram">
+    <div class="bar"></div>
+    <div class="tag">03 · INDEX</div>
+    <h3>Un index, c'est un arbre trié</h3>
+    <svg viewBox="0 0 800 260" role="img" aria-label="Sans index, chercher un utilisateur par son nom lit les 100 000 lignes de la table users. Avec l'index créé par UNIQUE sur username, un arbre équilibré trié (B-tree), la base descend de la racine vers une feuille en suivant les clés : user73519 est après user7, donc branche de droite ; avant user8, donc première feuille ; la feuille donne la ligne 73519. Trois nœuds lus.">
+      <!-- Sans index -->
+      <text class="tk" x="0" y="14">SANS INDEX · WHERE name = 'Utilisateur 73519'</text>
+      <line class="sep" x1="0" y1="24" x2="340" y2="24"/>
+      <rect class="box-accent" x="40" y="44" width="300" height="28" rx="3"/>
+      <text class="t tb tw" x="52" y="63">users</text>
+      <rect class="box-strong" x="40" y="72" width="300" height="156"/>
+      <rect class="box" x="41" y="176" width="298" height="26"/>
+      <text class="tc" x="52" y="90">1 · Utilisateur 1 · user1</text>
+      <line class="sep" x1="40" y1="98" x2="340" y2="98"/>
+      <text class="tc" x="52" y="116">2 · Utilisateur 2 · user2</text>
+      <line class="sep" x1="40" y1="124" x2="340" y2="124"/>
+      <text class="tc" x="52" y="142">3 · Utilisateur 3 · user3</text>
+      <line class="sep" x1="40" y1="150" x2="340" y2="150"/>
+      <text class="tm t" x="52" y="168">…</text>
+      <text class="tc" x="52" y="194" font-weight="600">73519 · Utilisateur 73519 · user73519</text>
+      <line class="sep" x1="40" y1="202" x2="340" y2="202"/>
+      <text class="tm t" x="52" y="220">… jusqu'à 100000</text>
+      <line class="ln ln-bad" x1="22" y1="76" x2="22" y2="224" marker-end="url(#arr-bad)"/>
+      <text class="t tbad" x="40" y="252">lit les 100 000 lignes pour en garder une</text>
+
+      <!-- Avec index : B-tree -->
+      <text class="tk" x="430" y="14">AVEC INDEX · WHERE username = 'user73519'</text>
+      <line class="sep" x1="430" y1="24" x2="800" y2="24"/>
+      <!-- racine -->
+      <rect class="box-strong" x="555" y="40" width="160" height="30" rx="3"/>
+      <text class="tc" x="635" y="60" text-anchor="middle">user3 │ user7</text>
+      <text class="tk" x="723" y="60">RACINE</text>
+      <!-- niveau 2 -->
+      <line class="sep" x1="575" y1="70" x2="490" y2="104"/>
+      <line class="sep" x1="635" y1="70" x2="625" y2="104"/>
+      <line class="ln" x1="695" y1="70" x2="742" y2="102" marker-end="url(#arr)"/>
+      <rect class="box" x="440" y="105" width="100" height="30" rx="3"/>
+      <text class="tc" x="490" y="125" text-anchor="middle" opacity=".6">user1 │ user2</text>
+      <rect class="box" x="575" y="105" width="100" height="30" rx="3"/>
+      <text class="tc" x="625" y="125" text-anchor="middle" opacity=".6">user4 │ user5</text>
+      <rect class="box-strong" x="700" y="105" width="100" height="30" rx="3"/>
+      <text class="tc" x="750" y="125" text-anchor="middle">user8 │ user9</text>
+      <!-- feuilles -->
+      <line class="ln" x1="712" y1="135" x2="712" y2="163" marker-end="url(#arr)"/>
+      <rect class="box" x="440" y="165" width="180" height="30" rx="3"/>
+      <text class="tm t" x="530" y="185" text-anchor="middle">feuilles : toutes les clés, triées</text>
+      <rect class="box-strong" x="640" y="165" width="160" height="30" rx="3" style="fill:#EEF3EA"/>
+      <text class="tc" x="720" y="185" text-anchor="middle" font-weight="600">… user73519 …</text>
+      <!-- ligne de la table -->
+      <line class="ln" x1="720" y1="195" x2="720" y2="211" marker-end="url(#arr)"/>
+      <rect class="box-strong" x="660" y="213" width="120" height="28" rx="4"/>
+      <text class="tc" x="720" y="232" text-anchor="middle">ligne 73519</text>
+      <text class="t" x="440" y="252" style="fill:#4B8A2E">3 nœuds lus, au lieu de 100 000 lignes</text>
+    </svg>
+    <div class="caption">Un <b>B-tree</b> : arbre équilibré, trié, chaque nœud aiguille vers le bon sous-arbre. Vous en avez déjà : <b>PK</b> et <b>UNIQUE</b> en créent un (et les <b>FK</b> sous H2, pas sous PostgreSQL) ; <code>findByUsername</code> en profite à chaque connexion.</div>
+    <div class="pageno">21</div>
+  </section>
+  <aside class="notes">
+    <p>Une table n'est triée par rien : sans index, la base lit toutes les lignes (table scan). L'index est une structure à part, triée, comme les onglets d'un annuaire : on va vers la bonne lettre, puis la bonne page.</p>
+    <p>Lecture du schéma : user73519 vient après user7 (ordre alphabétique, comparaison caractère par caractère) → branche de droite ; avant user8 → première feuille. Les feuilles contiennent toutes les clés, triées, et pour chacune l'emplacement de la ligne.</p>
+    <p>B-tree n'est pas un arbre binaire : B pour « balanced ». Un nœud contient des centaines de clés (une page disque), pas deux : 3 ou 4 niveaux suffisent pour des millions de lignes, et l'arbre reste équilibré à chaque insertion. Le schéma n'en montre que deux par nœud. Coût de la recherche : logarithmique, au lieu de linéaire pour le parcours complet.</p>
+    <p>Bonus de l'arbre trié : il sert aussi aux recherches par plage (BETWEEN, préfixe LIKE 'user7%') et à ORDER BY, ce qu'une table de hachage ne ferait pas.</p>
+    <p>Pourquoi UNIQUE crée un index : à chaque inscription, la base doit vérifier que le username n'existe pas déjà. Sans index, ce serait un parcours complet à chaque INSERT. Même raisonnement pour la clé primaire.</p>
+    <p>Mesuré dans H2 avec 100 000 utilisateurs (annexe 2) : environ 4 ms par name (scan), 0,005 ms par username (index). L'écart grandit avec la table ; avec les 5 lignes de Bruno, on ne voit rien, d'où la démonstration en volume de l'annexe.</p>
+  </aside>
+
+  <!-- ============ 22 · CHOISIR UN INDEX ============ -->
+  <section class="slide s-code dense">
+    <div class="bar"></div>
+    <div class="tag">03 · CHOISIR UN INDEX</div>
+    <h3>Un index se justifie par une requête : max-pending</h3>
+    <div class="win">
+      <div class="winbar">requête de countByProposerIdAndStatus · schema.sql</div>
+<pre style="font-size:13px;line-height:1.6;padding:14px 22px"><span class="cm">-- envoyée à chaque proposition de troc (règle max-pending)</span>
+<span class="kw">SELECT COUNT</span>(*) <span class="kw">FROM</span> trades <span class="kw">WHERE</span> proposer_id = ? <span class="kw">AND</span> status = 'PROPOSED';
+
+<span class="bad"><span class="cm">-- index de la FK proposer_id : TOUS les trocs du proposeur, à refiltrer par statut</span></span>
+<span class="cm">-- 500 000 trocs, 5 proposeurs : ~20 ms par requête</span>
+
+<span class="good"><span class="cm">-- sert countByProposerIdAndStatus : va droit aux trocs en attente du proposeur</span></span>
+<span class="good"><span class="kw">CREATE INDEX IF NOT EXISTS</span> idx_trades_proposer_status <span class="kw">ON</span> trades (proposer_id, status);</span>
+<span class="cm">-- même volume : ~0,007 ms ; EXPLAIN cite IDX_TRADES_PROPOSER_STATUS</span></pre>
+    </div>
+    <div class="caption"><b>Ordre des colonnes</b> : d'abord celle qu'on cherche toujours ; <code>status</code> seul (3 valeurs) ne trie presque rien. <b>Coût</b> : chaque écriture met l'index à jour, on n'indexe que ce qu'on interroge souvent. <b>Vérifier</b> : <code>EXPLAIN</code> devant la requête, dans la console H2.</div>
+    <div class="pageno">22</div>
+  </section>
+  <aside class="notes">
+    <p>Index composite = annuaire trié par nom puis par prénom : utile pour chercher « Dupont Marie » ou tous les « Dupont », inutile pour tous les « Marie ». D'où l'ordre (proposer_id, status).</p>
+    <p>Le commentaire au-dessus de l'index fait partie de la règle : pour chaque index, savoir dire quelle requête il sert. C'est ce qui est attendu dans le projet (critères de notation : PK, FK, index justifiés).</p>
+    <p>Tout cela est dans l'annexe 2, bonus du TP 7 : démonstration en volume dans la console H2 (500 000 trocs générés en SQL), puis l'index dans schema.sql. Son bonus montre un OR (findByProposerIdOrRecipientId) qui fait un parcours complet malgré les deux index des FK.</p>
+  </aside>
+
+  <!-- ============ 23 · TP 6 ET 7 ============ -->
   <section class="slide s-close">
     <div class="bar"></div>
-    <div class="tag">JOUR 3 · SYNTHÈSE</div>
+    <div class="tag">06-tp6-persistance.md &nbsp;·&nbsp; 07-tp7-transactions.md</div>
+    <h2>Place aux TP 6 et 7</h2>
+    <div class="grid two">
+      <div class="card">
+        <div class="k">TP 6 · PERSISTANCE</div>
+        <div class="v">H2 et schema.sql, puis <b>users</b> (avec password_hash), <b>items</b> et <b>trades</b> en Spring Data JDBC. Supprimer les classes en mémoire.<br><br>Redémarrer : données et comptes sont toujours là, visibles dans /h2-console.</div>
+      </div>
+      <div class="card">
+        <div class="k">TP 7 · TRANSACTIONS</div>
+        <div class="v"><b>POST /trades/{id}/accept</b> et <b>/reject</b> : l'échange des stocks dans une seule méthode @Transactional.<br><br>La preuve : sans @Transactional, stock de Bob à 1, accept. Que reste-t-il à Alice ? Puis avec.</div>
+      </div>
+    </div>
+    <div class="memo"><b>EXPÉRIMENTATION</b>Facultative dans chaque TP : ses questions d'entrée disent si vous pouvez la sauter.<br><b>EN AVANCE ?</b>Bonus (data.sql, concurrence), annexe 2 (index), puis TP 8 (AOP). <b>FIN</b>Checkpoint et journal de bord.</div>
+    <div class="pageno">23</div>
+  </section>
+  <aside class="notes">
+    <p>Diapo projetée pendant tout le temps de TP, jusqu'au checkpoint de fin de séance. Pas de checkpoint intermédiaire : les groupes enchaînent les deux TP à leur rythme. Durée indicative : environ 2 h 40 pour les deux (225 min moins la théorie, la pause et le checkpoint final), soit 60 à 75 min chacun plus les bonus.</p>
+    <p>Repère de rythme en circulant entre les groupes : TP 6 terminé vers la moitié du temps de TP. Un groupe encore sur le TP 6 à ce moment passe directement à la mise en place du TP 7, sans l'expérimentation.</p>
+    <p>TP 6 : le support détaille l'ordre conseillé : users d'abord (le plus simple), puis items (la clé étrangère), puis trades.</p>
+    <p>Répartition possible dans un groupe de 4 : une personne sur le schéma SQL, les autres sur une fonctionnalité chacune. Le schéma doit être fini en premier.</p>
+    <p>Les requêtes Bruno de la séance 2 servent de non-régression : tout doit répondre pareil qu'avant, connexion comprise (le jeton reste valable après un redémarrage, mais le compte doit maintenant exister en base).</p>
+    <p>Sécurité : findByUsername devient une requête dérivée (Optional&lt;User&gt;), sans code. Pour /h2-console : l'ouvrir dans la SecurityFilterChain (/h2-console/**) et autoriser les cadres avec headers(h -&gt; h.frameOptions(f -&gt; f.sameOrigin())), sinon page blanche.</p>
+    <p>TP 7 : expérience détaillée dans le support : retirer temporairement @Transactional et la vérification du stock du destinataire, passer les carottes de Bob à 1 (requête Bruno « Réduire le stock de Bob »), accepter → 500 (contrainte CHECK). Dans /h2-console, le stock d'Alice a baissé. Remettre @Transactional, recommencer : même 500, mais stock d'Alice intact. Remettre enfin la vérification : 409 propre.</p>
+    <p>À noter dans le rapport du projet : c'est une preuve concrète, reproductible, du rôle de la transaction.</p>
+    <p>Bonus concurrence : deux acceptations en parallèle peuvent toutes deux passer la vérification de stock. Pistes : UPDATE conditionnel (… SET quantity = quantity - :qty WHERE id = :id AND quantity &gt;= :qty, avec @Modifying et @Query, en testant le nombre de lignes modifiées), ou verrouillage optimiste avec @Version.</p>
+  </aside>
+
+  <!-- ============ 24 · SYNTHÈSE ============ -->
+  <section class="slide s-close">
+    <div class="bar"></div>
+    <div class="tag">CHECKPOINT · FIN DE SÉANCE</div>
     <h2>Ce qu'il faut retenir</h2>
     <div class="quote">Un troc, c'est une transaction : tout ou rien.</div>
     <div class="grid four">
@@ -875,36 +971,12 @@ spring.h2.console.enabled=true
       </div>
     </div>
     <div class="memo"><b>SÉANCE 4</b>Journaliser chaque troc avec un aspect, et tester sans base.</div>
-    <div class="pageno">22</div>
+    <div class="pageno">24</div>
   </section>
   <aside class="notes">
-    <p>Synthèse avant de lancer le TP 7. Elle sera reprise au checkpoint #2 pour le bilan.</p>
+    <p>Checkpoint de fin de séance (5 à 10 min) : bilan collectif appuyé sur cette synthèse. Faire remonter les blocages rencontrés (la diapo des pièges courants sert de grille), et poser la question de la preuve du TP 7 : sans @Transactional, que restait-il à Alice ? Faire lever la main aux groupes dont accept ne fonctionne pas : à terminer avant la séance 4 si possible (l'aspect du TP 8 peut s'écrire sans).</p>
+    <p>Journal de bord : laisser 5 minutes pour le compléter (ce qui a bloqué, ce que vous feriez autrement ou plus tôt, ce qui a bien marché, ce qui était fluide). Faire citer une ou deux entrées à voix haute : ce qui a bloqué aujourd'hui sert de point de départ au rappel de la prochaine séance.</p>
     <p>Annonce séance 4 : le proxy vu aujourd'hui, on va en écrire un nous-mêmes (AOP). Et on testera TradeService avec un faux repository, grâce à l'injection par constructeur de la séance 1. Prévenir que la séance 4 est dense : arriver avec un projet qui tourne.</p>
-  </aside>
-
-  <!-- ============ 23 · TP 7 ============ -->
-  <section class="slide s-close">
-    <div class="bar"></div>
-    <div class="tag">TP 7 · 07-tp7-transactions.md</div>
-    <h2>Place au TP 7</h2>
-    <div class="grid two">
-      <div class="card opt">
-        <div class="k">PARTIE 1 · EXPÉRIMENTATION · FACULTATIVE</div>
-        <div class="v">Deux écritures dont la seconde échoue : sans transaction, puis avec @Transactional.<br><br>À sauter si vous savez expliquer : ce que deviennent les écritures déjà faites, l'effet d'une exception attrapée, pourquoi <code>this.methode()</code> échappe à @Transactional.</div>
-      </div>
-      <div class="card">
-        <div class="k">PARTIE 2 · MISE EN PLACE · OBLIGATOIRE</div>
-        <div class="v"><b>POST /trades/{id}/accept</b> et <b>/reject</b> : l'échange des stocks dans une seule méthode @Transactional.<br><br>La preuve : sans @Transactional, stock de Bob à 1, accept. Que reste-t-il à Alice ? Puis avec.</div>
-      </div>
-    </div>
-    <div class="memo"><b>EN AVANCE ?</b>TP 8 (AOP) ou bonus : concurrence, index justifiés. <b>FIN DE SÉANCE</b>Checkpoint #2 : bilan collectif, puis 5 min de journal de bord.</div>
-    <div class="pageno">23</div>
-  </section>
-  <aside class="notes">
-    <p>Diapo projetée pendant tout le TP 7. Durée indicative : 60 à 75 min. Expérience détaillée dans le support : retirer temporairement @Transactional et la vérification du stock du destinataire, passer les carottes de Bob à 1 (requête Bruno « Réduire le stock de Bob »), accepter → 500 (contrainte CHECK). Dans /h2-console, le stock d'Alice a baissé. Remettre @Transactional, recommencer : même 500, mais stock d'Alice intact. Remettre enfin la vérification : 409 propre.</p>
-    <p>À noter dans le rapport du projet : c'est une preuve concrète, reproductible, du rôle de la transaction.</p>
-    <p>Bonus concurrence : deux acceptations en parallèle peuvent toutes deux passer la vérification de stock. Pistes : UPDATE conditionnel (… SET quantity = quantity - :qty WHERE id = :id AND quantity &gt;= :qty, avec @Modifying et @Query, en testant le nombre de lignes modifiées), ou verrouillage optimiste avec @Version.</p>
-    <p>Journal de bord : laisser 5 minutes en fin de checkpoint #2 pour le compléter (ce qui a bloqué, ce que vous feriez autrement ou plus tôt, ce qui a bien marché, ce qui était fluide). Faire citer une ou deux entrées à voix haute : ce qui a bloqué aujourd'hui sert de point de départ au rappel de la prochaine séance.</p>
   </aside>
 
 </div>

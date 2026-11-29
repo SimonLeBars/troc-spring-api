@@ -152,6 +152,9 @@ Chaque lot est présenté (fichiers + message de commit) pour accord avant commi
   - [x] Séance 4 : plus de TP 5 en avance, test d'intégration avec `jwt()`, 401 / 403.
   - [x] Renvois vers le nouveau nom du deck (plan du cours).
   - [ ] Relecture de la partie 04 par Simon (à tailler).
+  - [x] Séances 3 et 4 : plus de checkpoint intermédiaire. La partie 03 (pièges courants) passe dans
+    le bloc théorique (35 min), une diapo « Place aux TP 6 et 7 » / « Place aux TP 8 et 9 »,
+    la synthèse devient le checkpoint de fin de séance ; plan du cours (structure type) aligné.
   - [x] Annexe `05-annexe-spring-security.html` réécrite pour le TP 5 en mémoire : prérequis
     TP 1 à 4, repository en mémoire, Mallory et `403` sur le compte d'un autre, `/error`, Bruno ;
     la diapo des tests devient « la sécurité dans la suite du cours » (TP 6 à 9), les rôles sont

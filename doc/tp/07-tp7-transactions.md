@@ -304,21 +304,13 @@ Gardez vos observations (état de la base avant et après chaque essai) : elles 
 
 ## Bonus
 
+> Les **index** (retrouver une ligne sans lire toute la table, avec une démonstration sur 500 000 trocs) ont leur propre support, à faire après ce TP : l'[annexe 2](annexe-2-index.md).
+
 ### Bonus 1 — Le proposeur annule
 
 Alice change d'avis avant que Bob ait répondu. Ajoutez `POST /trades/{id}/cancel`, réservé au **proposeur**, qui passe un troc `PROPOSED` au statut `CANCELLED`. Quels codes d'erreur ? La vérification commune à `accept` et `reject` est-elle réutilisable telle quelle ?
 
-### Bonus 2 — Des index justifiés
-
-Un **index** permet à la base de trouver des lignes sans lire toute la table. Il accélère les lectures mais ralentit chaque écriture : on indexe **ce qu'on interroge souvent**, et on le justifie.
-
-1. Listez les requêtes qui filtrent les trocs (indice : `GET /trades?userId=` et la règle `max-pending`).
-2. Regardez les index existants : `SELECT INDEX_NAME, TABLE_NAME FROM INFORMATION_SCHEMA.INDEXES WHERE TABLE_NAME = 'TRADES';`. H2 en crée un pour chaque clé étrangère ; ce n'est pas le cas de toutes les bases (PostgreSQL ne le fait pas).
-3. Ajoutez à `schema.sql` un index adapté à la requête de `countByProposerIdAndStatus` (syntaxe : `CREATE INDEX IF NOT EXISTS nom ON table (colonne1, colonne2);`), et vérifiez qu'il est utilisé avec `EXPLAIN` devant la requête dans la console H2.
-
-Notez dans un commentaire de `schema.sql` **quelle requête** chaque index sert.
-
-### Bonus 3 — Deux acceptations en même temps
+### Bonus 2 — Deux acceptations en même temps
 
 Bob clique deux fois sur « accepter », et les deux requêtes arrivent en même temps : chacune lit le troc `PROPOSED` et vérifie les stocks avant que l'autre ait écrit. Pour le provoquer, ajoutez temporairement une pause dans `accept`, juste après les vérifications :
 
@@ -339,7 +331,7 @@ Envoyez **Accepter troc** depuis deux onglets de Bruno, à moins de 5 secondes d
 
 Documentation : [Optimistic Locking](https://docs.spring.io/spring-data/relational/reference/jdbc/entity-persistence.html#jdbc.entity-persistence.optimistic-locking) et [`@Query`](https://docs.spring.io/spring-data/relational/reference/jdbc/query-methods.html#jdbc.query-methods.at-query).
 
-### Bonus 4 — Dater la réponse
+### Bonus 3 — Dater la réponse
 
 Si vous avez fait le bonus « Dater les trocs » du TP 6, ajoutez une colonne `decided_at TIMESTAMP` (sans `NOT NULL` : elle reste vide tant que le troc est `PROPOSED`), renseignée par `accept` et `reject`.
 
@@ -349,4 +341,3 @@ Si vous avez fait le bonus « Dater les trocs » du TP 6, ajoutez une colonne `d
 - [Spring Guide — Managing Transactions](https://spring.io/guides/gs/managing-transactions/)
 - [Wikipédia — Propriétés ACID](https://fr.wikipedia.org/wiki/Propri%C3%A9t%C3%A9s_ACID)
 - [MDN — 403 Forbidden](https://developer.mozilla.org/fr/docs/Web/HTTP/Status/403) et [MDN — 401 Unauthorized](https://developer.mozilla.org/fr/docs/Web/HTTP/Status/401)
-- [H2 — EXPLAIN et les index](https://h2database.com/html/performance.html#explain_plan)

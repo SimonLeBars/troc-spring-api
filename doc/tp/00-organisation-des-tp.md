@@ -24,8 +24,9 @@ Les **annexes** sont des bonus rattachés à un TP, à faire dès que ce TP est 
 | Annexe | Concept | Fichier | Après |
 |---|---|---|---|
 | 1 | Documenter l'API : OpenAPI et Swagger UI | `annexe-1-documentation-openapi.md` | TP 1 |
+| 2 | Les index : retrouver une ligne sans lire toute la table | `annexe-2-index.md` | TP 7 |
 
-Le **rythme indicatif** est celui que suit le cours magistral : c'est le minimum à atteindre pour suivre les checkpoints collectifs. Il n'est pas une limite.
+Le **rythme indicatif** est celui que suit le cours magistral : c'est le minimum à atteindre pour suivre le checkpoint collectif de fin de séance. Il n'est pas une limite.
 
 > **Jalon de fin de séance 2 : TP 2 à 5.** Le TP 5 (sécurité) est un prérequis de la séance 3 : s'il n'est pas terminé en séance, terminez-le avant la séance suivante.
 

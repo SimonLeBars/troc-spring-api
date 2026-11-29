@@ -27,3 +27,8 @@ CREATE TABLE IF NOT EXISTS trades (
     requested_item_id   BIGINT NOT NULL REFERENCES items(id),
     requested_quantity  INT NOT NULL CHECK (requested_quantity > 0)
 );
+
+-- Annexe 2 (index) : sert countByProposerIdAndStatus, appelée à chaque proposition (règle max-pending).
+-- L'index de la clé étrangère proposer_id donne tous les trocs du proposeur, qu'il faut ensuite filtrer
+-- par statut ; celui-ci va directement aux trocs PROPOSED du proposeur.
+CREATE INDEX IF NOT EXISTS idx_trades_proposer_status ON trades (proposer_id, status);
