@@ -206,7 +206,7 @@
   </section>
   <aside class="notes">
     <p>Accueil. Déroulé : 30 min de théorie d'un seul bloc (≈ 15 min persistance, 15 min transactions), pause, TP 6, checkpoint #1 (10 min), TP 7, checkpoint #2. Rythme indicatif : les groupes en avance continuent sur les TP suivants.</p>
-    <p>Faire lever la main aux groupes dont POST /trades ne tourne pas encore. Pas bloquant pour le TP 6 : la persistance de users et items suit exactement le même schéma, et trades vient ensuite.</p>
+    <p>Faire lever la main aux groupes dont le TP 5 (sécurité) n'est pas terminé : c'est le prérequis de la séance, les TP 6 à 9 supposent la sécurité en place. Ils le terminent d'abord, en mémoire. Idem pour POST /trades, moins bloquant : la persistance de users et items suit exactement le même schéma, et trades vient ensuite.</p>
   </aside>
 
   <!-- ============ 02 · OÙ EN EST-ON ============ -->
@@ -612,13 +612,13 @@ spring.h2.console.enabled=true
       <text class="tk" x="694" y="176">STOCKS</text>
       <text class="t tm" x="694" y="198">intacts</text>
     </svg>
-    <div class="caption"><b>POST /trades/{id}/accept</b> et <b>POST /trades/{id}/reject</b>, avec le destinataire dans le corps : <b>{ "userId": 2 }</b>.</div>
+    <div class="caption"><b>POST /trades/{id}/accept</b> et <b>POST /trades/{id}/reject</b>, sans corps : le destinataire est <b>l'utilisateur du jeton</b>.</div>
     <div class="pageno">13</div>
   </section>
   <aside class="notes">
     <p>Proposer, c'est déjà donner son accord ; accepter, c'est le second accord. L'exécution a lieu au moment de l'acceptation : pas d'état intermédiaire « accepté mais pas encore échangé ».</p>
     <p>accept et reject : des actions métier modélisées comme des sous-ressources en POST, dans l'esprit de la diapo « Concevoir ses URLs » de la séance 2.</p>
-    <p>userId dans le corps, comme proposerId en séance 2 : faute d'authentification, le client se déclare. Si ce n'est pas le destinataire : 403 Forbidden. Si le troc n'est plus PROPOSED : 409.</p>
+    <p>Comme le proposeur depuis le TP 5, l'utilisateur qui accepte est lu dans le jeton (@AuthenticationPrincipal Jwt), jamais dans le corps. Si ce n'est pas le destinataire : 403 Forbidden, décidé par le service. Si le troc n'est plus PROPOSED : 409.</p>
   </aside>
 
   <!-- ============ 14 · CINQ ÉCRITURES ============ -->
@@ -777,7 +777,7 @@ spring.h2.console.enabled=true
       </div>
       <div class="card">
         <div class="k">PARTIE 2 · MISE EN PLACE · OBLIGATOIRE</div>
-        <div class="v">H2 et schema.sql, puis <b>users</b>, <b>items</b> et <b>trades</b> en Spring Data JDBC. Supprimer les classes en mémoire.<br><br>Redémarrer : les données sont toujours là, visibles dans /h2-console.</div>
+        <div class="v">H2 et schema.sql, puis <b>users</b> (avec password_hash), <b>items</b> et <b>trades</b> en Spring Data JDBC. Supprimer les classes en mémoire.<br><br>Redémarrer : données et comptes sont toujours là, visibles dans /h2-console.</div>
       </div>
     </div>
     <div class="memo"><b>EN AVANCE ?</b>TP 7 (transactions), ou bonus : data.sql, profil demo, dater les trocs.</div>
@@ -787,7 +787,8 @@ spring.h2.console.enabled=true
     <p>Diapo projetée pendant le TP 6. Checkpoint #1 quand tout le monde a globalement fini : les pièges du mapping, puis l'acceptation du troc.</p>
     <p>Durée indicative : 60 à 75 min. Le support de TP détaille l'ordre conseillé : users d'abord (le plus simple), puis items (la clé étrangère), puis trades.</p>
     <p>Répartition possible dans un groupe de 4 : une personne sur le schéma SQL, les autres sur une fonctionnalité chacune. Le schéma doit être fini en premier.</p>
-    <p>Les fichiers de requêtes de test de la séance 2 servent de non-régression : tout doit répondre pareil qu'avant.</p>
+    <p>Les requêtes Bruno de la séance 2 servent de non-régression : tout doit répondre pareil qu'avant, connexion comprise (le jeton reste valable après un redémarrage, mais le compte doit maintenant exister en base).</p>
+    <p>Sécurité : findByUsername devient une requête dérivée (Optional&lt;User&gt;), sans code. Pour /h2-console : l'ouvrir dans la SecurityFilterChain (/h2-console/**) et autoriser les cadres avec headers(h -&gt; h.frameOptions(f -&gt; f.sameOrigin())), sinon page blanche.</p>
   </aside>
 
   <!-- ============ 19 · SECTION CHECKPOINT ============ -->

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<title>Séance 2 — Configuration & REST</title>
+<title>Séance 2 — Configuration, REST & sécurité</title>
 <style>
   :root{
     --bg: #FAFCF8;
@@ -194,8 +194,8 @@
       <svg class="leaf" viewBox="0 0 24 24" role="img" aria-label="Logo Spring"><path d="M21.8537 1.4158a10.4504 10.4504 0 0 1-1.284 2.2471A11.9666 11.9666 0 1 0 3.8518 20.7757l.4445.3951a11.9543 11.9543 0 0 0 19.6316-8.2971c.3457-3.0126-.568-6.8649-2.0743-11.458zM5.5805 20.8745a1.0174 1.0174 0 1 1-.1482-1.4323 1.0396 1.0396 0 0 1 .1482 1.4323zm16.1991-3.5806c-2.9385 3.9263-9.2601 2.5928-13.2852 2.7904 0 0-.7161.0494-1.4323.1481 0 0 .2717-.1234.6174-.2469 2.8398-.9877 4.1732-1.1853 5.9018-2.0743 3.2349-1.6545 6.4698-5.2844 7.1118-9.0379-1.2347 3.6053-4.9881 6.7167-8.3959 7.9761-2.3459.8643-6.5685 1.7039-6.5685 1.7039l-.1729-.0988c-2.8645-1.4076-2.9632-7.6304 2.2718-9.6306 2.2966-.889 4.4696-.395 6.9637-.9877 2.6422-.6174 5.7043-2.5929 6.939-5.1857 1.3828 4.1732 3.062 10.643.0493 14.6434z"/></svg>
     </div>
     <div class="content">
-      <h1>Configuration &amp; REST</h1>
-      <div class="sub">Sortir les règles métier du code, et retrouver ses réflexes REST en Spring.</div>
+      <h1>Configuration, REST &amp; sécurité</h1>
+      <div class="sub">Sortir les règles métier du code, retrouver ses réflexes REST en Spring, et savoir qui appelle l'API.</div>
     </div>
     <div class="meta">
       <div>PRÉREQUIS <span>GET / POST /users</span></div>
@@ -205,7 +205,8 @@
     <div class="pageno">01</div>
   </section>
   <aside class="notes">
-    <p>Accueil. Déroulé : 35 min de théorie d'un seul bloc (configuration, REST, puis la transition vers les trocs), pause, TP 2, 3 et 4 enchaînés sans checkpoint intermédiaire, checkpoint de fin de séance. Rythme indicatif : les groupes en avance continuent sur les TP suivants.</p>
+    <p>Accueil. Déroulé : 45 min de théorie d'un seul bloc (configuration, REST, la transition vers les trocs, puis la sécurité), pause, TP 2 à 5 enchaînés sans checkpoint intermédiaire, checkpoint de fin de séance. Rythme indicatif : les groupes en avance continuent sur les TP suivants.</p>
+    <p>Jalon de fin de séance : TP 2 à 5. Le TP 5 est un prérequis de la séance 3 : à terminer entre les séances s'il ne l'est pas.</p>
     <p>Avant de commencer : faire lever la main aux groupes dont GET / POST /users ne tourne pas encore. Ils terminent d'abord la mise en place du TP 1, c'est la base commune.</p>
   </aside>
 
@@ -219,7 +220,7 @@
       <li><b>Il manque</b> <span>les objets, les trocs, des URLs comme /users/42, des codes de statut justes</span></li>
       <li><b>Il reste en dur</b> <span>les règles métier chiffrées, enfouies dans le code Java</span></li>
       <li><b>Journal de bord</b> <span>notez dans JOURNAL.md, à chaque TP, ce qui bloque, ce qui pourrait être plus efficace, ce qui marche, ce qui est fluide</span></li>
-      <li class="hl"><b>Fin de séance</b> <span>CRUD users et items, proposer un troc, règles dans un fichier de configuration</span></li>
+      <li class="hl"><b>Fin de séance</b> <span>CRUD users et items, proposer un troc, règles dans la configuration, routes protégées par jeton</span></li>
     </ul>
     <div class="pageno">02</div>
   </section>
@@ -232,19 +233,20 @@
   <!-- ============ 03 · SOMMAIRE ============ -->
   <section class="slide s-content">
     <div class="bar"></div>
-    <div class="tag">SOMMAIRE · 35 MIN DE THÉORIE</div>
+    <div class="tag">SOMMAIRE · 45 MIN DE THÉORIE</div>
     <h3>Au programme</h3>
     <ul>
       <li><b>01 · Externaliser la configuration</b> <span>valeurs en dur, fichier, @Value, sources</span><span class="dur">20 min</span></li>
       <li><b>02 · REST : vos réflexes, en Spring</b> <span>rappel express, annotations, codes de statut</span><span class="dur">10 min</span></li>
       <li><b>03 · Vers les trocs</b> <span>proposer un troc, requête ≠ entité</span><span class="dur">5 min</span></li>
-      <li class="hl"><b>Puis · TP 2, 3 et 4</b> <span>users et items de bout en bout, règles dans la configuration, proposer un troc</span></li>
+      <li><b>04 · Qui appelle l'API ?</b> <span>authentification, 401 et 403, jeton JWT</span><span class="dur">10 min</span></li>
+      <li class="hl"><b>Puis · TP 2 à 5</b> <span>users et items, configuration, proposer un troc, sécuriser l'API</span></li>
       <li><b>Fin de séance · Checkpoint</b> <span>bilan collectif et journal de bord</span></li>
     </ul>
     <div class="pageno">03</div>
   </section>
   <aside class="notes">
-    <p>Les parties 01, 02 et 03 sont présentées d'un seul bloc, avant la pause. Les TP 2, 3 et 4 s'enchaînent ensuite sans checkpoint intermédiaire : chaque groupe avance à son rythme jusqu'au checkpoint de fin de séance. Dans chaque TP, l'expérimentation reste facultative, la mise en place obligatoire.</p>
+    <p>Les parties 01 à 04 sont présentées d'un seul bloc, avant la pause. Les TP 2 à 5 s'enchaînent ensuite sans checkpoint intermédiaire : chaque groupe avance à son rythme jusqu'au checkpoint de fin de séance. Dans chaque TP, l'expérimentation reste facultative, la mise en place obligatoire.</p>
   </aside>
 
   <!-- ============ 04 · SECTION 01 ============ -->
@@ -635,7 +637,7 @@ server.port=8080
     <p>On retrouve le Trade de la diapo fil rouge de la séance 1, mais seulement sa première étape : « Proposé ».</p>
     <p>Chaque vérification qui échoue produit un code de statut différent. Pour le stock insuffisant, le code est laissé au choix des groupes (400, 409 ou 422) : c'est un choix technique à justifier, exactement ce qui est évalué.</p>
     <p>Le TP ajoute deux vérifications en 400 qui ne figurent pas sur le schéma : troquer avec soi-même, quantités ≤ 0.</p>
-    <p>proposerId dans le corps : faute d'authentification, le client se déclare lui-même. On le corrigera avec Spring Security, au TP 5.</p>
+    <p>proposerId dans le corps : faute d'authentification, le client se déclare lui-même. C'est le point de départ de la partie 04 et du TP 5.</p>
   </aside>
 
   <!-- ============ 17 · REQUÊTE ≠ ENTITÉ ============ -->
@@ -693,12 +695,243 @@ server.port=8080
     <p>Le service reçoit la requête et construit le Trade lui-même, après ses vérifications.</p>
   </aside>
 
-  <!-- ============ 18 · TP 2, 3 ET 4 ============ -->
+  <!-- ============ 18 · SECTION 04 ============ -->
+  <section class="slide s-section">
+    <div class="tag">PARTIE 04 · 10 MIN</div>
+    <div class="num">04</div>
+    <div>
+      <h2>Qui appelle l'API ?</h2>
+      <div class="list">
+        <div>Aujourd'hui, n'importe qui peut être Bob</div>
+        <div>Authentification et autorisation</div>
+        <div>Se connecter une fois, présenter un jeton ensuite</div>
+        <div>L'objectif du TP 5</div>
+      </div>
+    </div>
+    <div class="pageno">18</div>
+  </section>
+  <aside class="notes">
+    <p>Transition directe depuis le TP 4 : proposerId est envoyé dans le corps, « faute d'authentification ». Cette partie pose le problème et le mécanisme ; le détail (beans, configuration, pièges) est dans le support du TP 5 et dans l'annexe Spring Security, à lire en autonomie.</p>
+  </aside>
+
+  <!-- ============ 19 · LE PROBLÈME ============ -->
+  <section class="slide s-code compare">
+    <div class="bar"></div>
+    <div class="tag">04 · LE PROBLÈME</div>
+    <h3>Aujourd'hui, n'importe qui peut être Bob</h3>
+    <div class="cols">
+      <div class="col">
+        <div class="label before">SANS SÉCURITÉ · LE CLIENT SE DÉCLARE</div>
+        <div class="win">
+          <div class="winbar">terminal · Mallory (id 3)</div>
+<pre><span class="cm"># un troc « proposé par Bob » (id 2)</span>
+curl -X POST localhost:8080/trades \
+<span class="bad">  -d '{"proposerId": 2, ...}'</span>
+<span class="cm"># 201 Created</span>
+
+<span class="cm"># puis le compte de Bob disparaît</span>
+<span class="bad">curl -X DELETE localhost:8080/users/2</span>
+<span class="cm"># 204 No Content</span>
+
+</pre>
+        </div>
+      </div>
+      <div class="col">
+        <div class="label">AVEC UN JETON · ON PROUVE QUI ON EST</div>
+        <div class="win">
+          <div class="winbar">terminal · Bob</div>
+<pre><span class="cm"># 1. Bob se connecte, une seule fois</span>
+curl -X POST localhost:8080/auth/token \
+  -d '{"username": "bob", ...}'
+<span class="cm"># {"token": "eyJhbGciOi…"}</span>
+
+<span class="cm"># 2. puis présente son jeton</span>
+<span class="good">curl -H "Authorization: Bearer eyJ…" \</span>
+  -X POST localhost:8080/trades -d '{...}'
+<span class="cm"># Mallory : 401 sans jeton, 403 sur /users/2</span></pre>
+        </div>
+      </div>
+    </div>
+    <div class="caption">Le serveur ne croit plus le client sur parole : il a lui-même <b>signé le jeton</b> qui dit qui appelle.</div>
+    <div class="pageno">19</div>
+  </section>
+  <aside class="notes">
+    <p>C'est exactement l'expérimentation du TP 5 : Mallory propose un troc au nom de Bob, puis renomme ou supprime son compte. Les règles métier du TP 4 sont bonnes ; c'est l'information d'entrée, l'identité, qui n'est pas fiable.</p>
+    <p>Mallory est le prénom traditionnel de l'attaquant dans les exemples de sécurité (Alice et Bob communiquent, Mallory s'interpose).</p>
+    <p>Les en-têtes Content-Type sont omis pour la lisibilité.</p>
+  </aside>
+
+  <!-- ============ 20 · VOCABULAIRE ============ -->
+  <section class="slide s-content">
+    <div class="bar"></div>
+    <div class="tag">04 · VOCABULAIRE</div>
+    <h3>Deux questions, deux codes HTTP</h3>
+    <ul>
+      <li><b>Authentification</b> <span>qui es-tu ? on le prouve : mot de passe, puis jeton</span></li>
+      <li><b>Autorisation</b> <span>as-tu le droit ? se décide une fois l'identité connue</span></li>
+      <li><b>Jeton (JWT)</b> <span>preuve d'identité signée par le serveur, qui expire</span></li>
+      <li><b>401 Unauthorized</b> <span>pas authentifié : jeton absent, invalide ou expiré</span></li>
+      <li class="hl"><b>403 Forbidden</b> <span>authentifié, mais pas autorisé à faire ça</span></li>
+    </ul>
+    <div class="pageno">20</div>
+  </section>
+  <aside class="notes">
+    <p>Toujours dans cet ordre : on ne peut pas décider de ce qu'une personne a le droit de faire tant qu'on ne sait pas qui elle est.</p>
+    <p>Piège de vocabulaire : 401 s'appelle « Unauthorized » mais signifie « non authentifié ». C'est une erreur historique de la norme HTTP. Retenir : 401 = je ne sais pas qui tu es, 403 = je sais qui tu es, et c'est non.</p>
+    <p>JWT = JSON Web Token, prononcé « jot ». Bearer = « porteur » : celui qui présente le jeton est considéré comme son titulaire, d'où l'importance de ne pas le laisser fuiter.</p>
+  </aside>
+
+  <!-- ============ 21 · LES DEUX TEMPS ============ -->
+  <section class="slide s-diagram">
+    <div class="bar"></div>
+    <div class="tag">04 · LE MÉCANISME</div>
+    <h3>Le mot de passe une fois, le jeton ensuite</h3>
+    <svg viewBox="0 0 800 304" role="img" aria-label="Temps 1 : le client envoie identifiant et mot de passe à POST /auth/token ; l'AuthenticationManager vérifie avec UserDetailsService et BCrypt, le JwtEncoder signe un jeton renvoyé au client. Temps 2 : à chaque requête le client présente le jeton ; la chaîne de filtres vérifie la signature et l'expiration, puis l'autorisation, avant le contrôleur. Jeton invalide : 401, refus : 403.">
+      <!-- temps 1 -->
+      <text class="tk" x="0" y="12">1 · UNE FOIS : SE CONNECTER</text>
+      <rect class="box" x="0" y="24" width="110" height="60" rx="4"/>
+      <text class="t tb" x="55" y="50" text-anchor="middle">Client</text>
+      <text class="tc" x="55" y="70" text-anchor="middle" font-size="11">login + mdp</text>
+
+      <rect class="box-strong" x="150" y="24" width="200" height="60" rx="4"/>
+      <text class="tc" x="250" y="50" text-anchor="middle" font-weight="600">POST /auth/token</text>
+      <text class="t tm" x="250" y="70" text-anchor="middle">AuthController</text>
+
+      <rect class="box-strong" x="380" y="24" width="200" height="60" rx="4"/>
+      <text class="tc" x="480" y="50" text-anchor="middle">AuthenticationManager</text>
+      <text class="t tm" x="480" y="70" text-anchor="middle">UserDetailsService + BCrypt</text>
+
+      <rect class="box-accent" x="610" y="24" width="190" height="60" rx="4"/>
+      <text class="t tb tw" x="705" y="50" text-anchor="middle">JwtEncoder</text>
+      <text class="t tw" x="705" y="70" text-anchor="middle" font-size="12.5">signe avec la clé secrète</text>
+
+      <line class="ln" x1="110" y1="54" x2="148" y2="54" marker-end="url(#arr)"/>
+      <line class="ln" x1="350" y1="54" x2="378" y2="54" marker-end="url(#arr)"/>
+      <line class="ln" x1="580" y1="54" x2="608" y2="54" marker-end="url(#arr)"/>
+      <path class="ln ln-dash" d="M705,84 L705,102 L55,102 L55,88" marker-end="url(#arr)"/>
+      <text class="t tm" x="380" y="120" text-anchor="middle">{ "token": "eyJ…" } renvoyé au client, qui le garde</text>
+
+      <line class="sep" x1="0" y1="138" x2="800" y2="138"/>
+
+      <!-- temps 2 -->
+      <text class="tk" x="0" y="160">2 · À CHAQUE REQUÊTE</text>
+      <rect class="box" x="0" y="184" width="110" height="60" rx="4"/>
+      <text class="t tb" x="55" y="210" text-anchor="middle">Client</text>
+      <text class="tc" x="55" y="230" text-anchor="middle" font-size="11">Bearer eyJ…</text>
+
+      <rect class="frame" x="126" y="166" width="450" height="90" rx="6"/>
+      <text class="tk" x="400" y="160">SECURITYFILTERCHAIN</text>
+      <rect class="box-strong" x="140" y="184" width="222" height="60" rx="4"/>
+      <text class="t tb" x="251" y="208" text-anchor="middle">1 · Vérifier le jeton</text>
+      <text class="tc" x="251" y="228" text-anchor="middle" font-size="11">JwtDecoder : signature, exp</text>
+      <rect class="box-strong" x="376" y="184" width="186" height="60" rx="4"/>
+      <text class="t tb" x="469" y="208" text-anchor="middle">2 · Autorisation</text>
+      <text class="tc" x="469" y="228" text-anchor="middle" font-size="11">AuthorizationFilter</text>
+
+      <rect class="box-accent" x="596" y="184" width="204" height="60" rx="4"/>
+      <text class="t tb tw" x="698" y="208" text-anchor="middle">Votre contrôleur</text>
+      <text class="t tw" x="698" y="228" text-anchor="middle" font-size="12">@AuthenticationPrincipal Jwt</text>
+
+      <line class="ln" x1="110" y1="214" x2="138" y2="214" marker-end="url(#arr)"/>
+      <line class="ln" x1="362" y1="214" x2="374" y2="214" marker-end="url(#arr)"/>
+      <line class="ln" x1="576" y1="214" x2="594" y2="214" marker-end="url(#arr)"/>
+
+      <line class="ln ln-bad" x1="251" y1="256" x2="251" y2="272" marker-end="url(#arr-bad)"/>
+      <rect class="box-bad" x="202" y="274" width="98" height="28" rx="4"/>
+      <text class="t tb tbad" x="251" y="293" text-anchor="middle">401</text>
+      <line class="ln ln-bad" x1="469" y1="256" x2="469" y2="272" marker-end="url(#arr-bad)"/>
+      <rect class="box-bad" x="420" y="274" width="98" height="28" rx="4"/>
+      <text class="t tb tbad" x="469" y="293" text-anchor="middle">403</text>
+      <text class="t tm" x="800" y="293" text-anchor="end">ni base, ni BCrypt : une signature à vérifier</text>
+    </svg>
+    <div class="caption">Les comptes et BCrypt ne servent <b>qu'à la connexion</b>. Ensuite, le serveur vérifie une signature : c'est rapide et il ne garde aucune session.</div>
+    <div class="pageno">21</div>
+  </section>
+  <aside class="notes">
+    <p>Temps 1 : le seul moment où le mot de passe circule. AuthenticationManager charge le compte (UserDetailsService, notre code, qui lit le repository) et compare le mot de passe au haché BCrypt. Succès : JwtEncoder signe un jeton avec une clé que seul le serveur connaît. Échec : 401.</p>
+    <p>Temps 2 : un filtre lit l'en-tête Authorization: Bearer, JwtDecoder vérifie la signature et la date d'expiration. Le contrôleur récupère ensuite le jeton vérifié avec @AuthenticationPrincipal : l'id de l'utilisateur est dedans.</p>
+    <p>Un filtre s'exécute avant le DispatcherServlet de Spring MVC, donc avant tout contrôleur : un 401 ne passe jamais par votre code. Les 403 « ce n'est pas votre compte » du TP 5 viennent en revanche du service.</p>
+    <p>Encore de l'IoC : on ne réécrit pas la chaîne, on fournit des beans (UserDetailsService, PasswordEncoder, JwtEncoder, JwtDecoder, SecurityFilterChain) que Spring branche aux bons endroits.</p>
+  </aside>
+
+  <!-- ============ 22 · ANATOMIE D'UN JWT ============ -->
+  <section class="slide s-code compare">
+    <div class="bar"></div>
+    <div class="tag">04 · LE JETON</div>
+    <h3>Un JWT : trois parties, lisibles par tous</h3>
+    <div class="cols">
+      <div class="col">
+        <div class="label">LE JETON · TEL QU'IL CIRCULE</div>
+        <div class="win">
+          <div class="winbar">Authorization: Bearer …</div>
+<pre style="font-size:12px;line-height:1.55;padding:14px 16px"><span class="an">eyJhbGciOiJIUzI1NiJ9</span>
+.
+<span class="kw">eyJpc3MiOiJ0cm9jLWFwaSIsInN1YiI6</span>
+<span class="kw">IjEiLCJ1c2VybmFtZSI6ImFsaWNlIiwi</span>
+<span class="kw">cm9sZXMiOlsiVVNFUiJdLCJpYXQiOjE3</span>
+<span class="kw">OTI2NjMyMDAsImV4cCI6MTc5MjY2Njgw</span>
+<span class="kw">MH0</span>
+.
+<span style="color:#E3A38F">DBlqUDT6esOk_0nL5sONZGZgYbHN0fF7</span>
+<span style="color:#E3A38F">JWTQWDgTmGo</span>
+<span class="cm">(une seule ligne en réalité)</span></pre>
+        </div>
+      </div>
+      <div class="col">
+        <div class="label">DÉCODÉ · BASE64, RIEN DE SECRET</div>
+        <div class="win">
+          <div class="winbar">en-tête · contenu · signature</div>
+<pre style="font-size:12px;line-height:1.55;padding:14px 16px"><span class="an">{ "alg": "HS256" }</span>
+
+<span class="kw">{</span>
+<span class="kw">  "iss": "troc-api",</span>
+<span class="kw">  "sub": "1",           </span><span class="cm">// l'id d'alice</span>
+<span class="kw">  "username": "alice",</span>
+<span class="kw">  "roles": ["USER"],</span>
+<span class="kw">  "iat": 1792663200,    </span><span class="cm">// émis à</span>
+<span class="kw">  "exp": 1792666800     </span><span class="cm">// +1 h</span>
+<span class="kw">}</span>
+
+<span style="color:#E3A38F">HMAC-SHA256(en-tête.contenu, clé)</span></pre>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><b>Encodé, pas chiffré</b> : tout le monde peut le lire. Modifier un seul caractère casse la signature : <b>401</b>.</div>
+    <div class="pageno">22</div>
+  </section>
+  <aside class="notes">
+    <p>Ce jeton est réel, signé avec la clé de dev de l'annexe Spring Security. Le coller dans un décodeur JWT en ligne permet de vérifier son contenu et sa signature : bonne démonstration en direct, c'est aussi l'étape 4 de l'expérimentation du TP 5.</p>
+    <p>Pourquoi Mallory ne peut pas fabriquer un jeton « sub: 2 » : la signature est calculée avec une clé secrète que seul le serveur connaît. Elle peut changer le contenu, mais pas recalculer une signature valide. D'où la règle du TP : la clé vient de TROC_JWT_SECRET, jamais de git.</p>
+    <p>Conséquence : ne jamais mettre dans un jeton une information qui ne doit pas être lue (mot de passe, données personnelles). Le jeton est une carte d'identité, pas un coffre-fort.</p>
+  </aside>
+
+  <!-- ============ 23 · OBJECTIF DU TP 5 ============ -->
+  <section class="slide s-content compact">
+    <div class="bar"></div>
+    <div class="tag">04 · OBJECTIF DU TP 5</div>
+    <h3>Des comptes, des jetons, des routes protégées</h3>
+    <ul>
+      <li><b>POST /users</b> <span>ouvert : inscription, mot de passe haché (BCrypt), jamais renvoyé</span></li>
+      <li><b>POST /auth/token</b> <span>ouvert : identifiants contre un jeton signé ; faux → 401</span></li>
+      <li><b>Toutes les autres</b> <span>jeton Bearer exigé, sinon 401</span></li>
+      <li><b>PUT, DELETE /users/{id}</b> <span>seulement sur son propre compte, sinon 403</span></li>
+      <li class="hl"><b>POST /trades</b> <span>le proposeur est lu dans le jeton : proposerId disparaît du corps</span></li>
+    </ul>
+    <div class="memo"><b>SÉCURISÉ PAR DÉFAUT</b>Ajouter le starter seul ferme tout : 401 partout, même sur GET /users. On rouvre ensuite explicitement ce qui doit l'être.<br><b>EN MÉMOIRE</b>Les comptes restent dans le repository en mémoire ; ils passeront en base au TP 6.</div>
+    <div class="pageno">23</div>
+  </section>
+  <aside class="notes">
+    <p>Le TP 5 peut commencer dès le TP 2 terminé, en parallèle des TP 3 et 4 : inscription et connexion ne touchent que les utilisateurs ; seul le branchement du proposeur dans POST /trades attend le TP 4.</p>
+    <p>Hors noyau, en bonus du TP : rôle ADMIN, chacun ses objets, mes trocs. Les tests de la sécurité arrivent au TP 9.</p>
+    <p>Dépendances : spring-boot-starter-security et spring-boot-starter-security-oauth2-resource-server. Les tutoriels Boot 3 écrivent spring-boot-starter-oauth2-resource-server, un nom qui n'existe plus avec Boot 4 : piège fréquent.</p>
+  </aside>
+
+  <!-- ============ 24 · TP 2 À 5 ============ -->
   <section class="slide s-close">
     <div class="bar"></div>
-    <div class="tag">02-tp2-api-rest.md &nbsp;·&nbsp; 03-tp3-configuration.md &nbsp;·&nbsp; 04-tp4-dto-proposer-troc.md</div>
-    <h2>Place aux TP 2, 3 et 4</h2>
-    <div class="grid">
+    <div class="tag">02-tp2 &nbsp;·&nbsp; 03-tp3 &nbsp;·&nbsp; 04-tp4 &nbsp;·&nbsp; 05-tp5-securite-authentification.md</div>
+    <h2>Place aux TP 2 à 5</h2>
+    <div class="grid four">
       <div class="card">
         <div class="k">TP 2 · API REST</div>
         <div class="v">CRUD complet sur /users et /items (en mémoire), avec les bons codes.</div>
@@ -709,22 +942,27 @@ server.port=8080
       </div>
       <div class="card">
         <div class="k">TP 4 · PROPOSER UN TROC</div>
-        <div class="v">POST /trades, GET /trades/{id}, GET /trades?userId=…, avec max-pending dans TradeProperties.</div>
+        <div class="v">POST /trades et sa consultation, avec max-pending dans TradeProperties.</div>
+      </div>
+      <div class="card">
+        <div class="k">TP 5 · SÉCURITÉ</div>
+        <div class="v">Inscription, POST /auth/token, jeton Bearer exigé, proposeur lu dans le jeton.</div>
       </div>
     </div>
-    <div class="memo"><b>DANS CHAQUE TP</b>Expérimentation facultative (ses questions d'entrée disent si vous pouvez la sauter), puis mise en place obligatoire.<br><b>À VÉRIFIER</b>Chaque endpoint avec Bruno ou curl -i : le bon code, pas seulement le bon JSON. Pour le 409 du TP 4, relancez avec TROC_TRADE_MAXPENDING=1.<br><b>EN AVANCE ?</b>TP 6 (persistance) ou bonus : @RestControllerAdvice, @Valid. <b>FIN DE SÉANCE</b>Checkpoint : bilan collectif, puis 5 min de journal de bord.</div>
-    <div class="pageno">18</div>
+    <div class="memo"><b>À VÉRIFIER</b>Chaque endpoint avec Bruno ou curl -i : le bon code, pas seulement le bon JSON (409 du TP 4 : TROC_TRADE_MAXPENDING=1).<br><b>JALON</b>TP 2 à 5 : le TP 5 est un prérequis de la séance 3.<br><b>EN AVANCE ?</b>@RestControllerAdvice, @Valid, annexe 1 (bouton Authorize), puis TP 6. <b>FIN</b>Checkpoint et journal de bord.</div>
+    <div class="pageno">24</div>
   </section>
   <aside class="notes">
-    <p>Diapo projetée pendant tout le temps de TP, jusqu'au checkpoint de fin de séance. Pas de checkpoint intermédiaire : les groupes enchaînent les trois TP à leur rythme. Durée indicative : environ 2 h 45 pour les trois (225 min moins la théorie, la pause et le checkpoint final).</p>
-    <p>Repère de rythme en circulant entre les groupes : TP 2 et 3 terminés vers la moitié du temps de TP, TP 4 sur la seconde moitié. Un groupe encore sur le TP 2 à mi-parcours passe directement aux mises en place, sans les expérimentations.</p>
+    <p>Rappel oral : dans chaque TP, l'expérimentation est facultative (ses questions d'entrée disent si on peut la sauter), la mise en place obligatoire.</p>
+    <p>Diapo projetée pendant tout le temps de TP, jusqu'au checkpoint de fin de séance. Pas de checkpoint intermédiaire : les groupes enchaînent les quatre TP à leur rythme. Durée indicative : environ 2 h 35 pour les quatre (225 min moins la théorie, la pause et le checkpoint final) ; le TP 5 seul demande environ 2 h, d'où l'intérêt de le mener en parallèle.</p>
+    <p>Repère de rythme en circulant entre les groupes : TP 2 terminé au premier tiers du temps de TP, puis TP 3-4 et TP 5 menés en parallèle. Un groupe encore sur le TP 2 au premier tiers passe directement aux mises en place, sans les expérimentations.</p>
     <p>Le détail des endpoints attendus (verbes, chemins, codes) est dans les supports de TP. Le CRUD y est moins guidé qu'en séance 1 : les étudiants savent ce qu'est un CRUD, ils cherchent seulement comment l'écrire en Spring.</p>
-    <p>Suggestion d'organisation pour les groupes de 4 : deux personnes sur user/, deux sur item/. Le découpage par fonctionnalité s'y prête. Au TP 4, le TradeService dépend de UserService (ou UserRepository) et de ItemService : la dépendance entre fonctionnalités annoncée en séance 1 devient réelle.</p>
+    <p>Suggestion d'organisation pour les groupes de 4 (détail dans 00-organisation-des-tp.md) : binôme A sur user/ au TP 2, puis TP 3 et TP 4 ; binôme B sur item/ au TP 2, puis TP 5 (inscription, jetons, routes protégées). Les deux binômes se retrouvent pour brancher le proposeur du jeton dans POST /trades. Au TP 4, le TradeService dépend de UserService (ou UserRepository) et de ItemService : la dépendance entre fonctionnalités annoncée en séance 1 devient réelle.</p>
     <p>Le test avec la variable d'environnement montre concrètement la diapo « D'où vient la valeur ? » : même code, comportement différent.</p>
-    <p>Le temps gagné sur les rappels doit permettre à la plupart des groupes d'atteindre les bonus : @RestControllerAdvice, puis @Valid.</p>
+    <p>Bonus pour les groupes en avance : @RestControllerAdvice, puis @Valid. L'annexe 1 (OpenAPI) devient faisable dès cette séance : ouvrir les routes de springdoc dans la SecurityFilterChain et ajouter le bouton Authorize.</p>
   </aside>
 
-  <!-- ============ 19 · SYNTHÈSE ============ -->
+  <!-- ============ 25 · SYNTHÈSE ============ -->
   <section class="slide s-close">
     <div class="bar"></div>
     <div class="tag">CHECKPOINT · FIN DE SÉANCE</div>
@@ -743,17 +981,17 @@ server.port=8080
         <div class="v">Le client envoie un record dédié ; l'id et le statut restent au serveur.</div>
       </div>
       <div class="card">
-        <div class="k">OBJECTIF DU JOUR</div>
-        <div class="v">CRUD users et items, POST /trades, règles métier dans application.properties.</div>
+        <div class="k">QUI APPELLE ?</div>
+        <div class="v">Le mot de passe une fois, un jeton signé ensuite : 401 sans identité, 403 sans droit.</div>
       </div>
     </div>
-    <div class="memo"><b>SÉANCE 3</b>Une vraie base H2, et le troc exécuté en tout-ou-rien.</div>
-    <div class="pageno">19</div>
+    <div class="memo"><b>OBJECTIF DU JOUR</b>CRUD users et items, POST /trades, règles dans application.properties, routes protégées par jeton.<br><b>SÉANCE 3</b>Une vraie base H2 (comptes compris), et le troc exécuté en tout-ou-rien. Le TP 5 doit être terminé.</div>
+    <div class="pageno">25</div>
   </section>
   <aside class="notes">
-    <p>Checkpoint de fin de séance (5 à 10 min) : bilan collectif appuyé sur cette synthèse. Faire remonter les blocages rencontrés (la diapo des pièges courants sert de grille), et poser la question du TP 2 : on supprime un utilisateur qui possède des objets, que deviennent ses objets ?</p>
+    <p>Checkpoint de fin de séance (5 à 10 min) : bilan collectif appuyé sur cette synthèse. Faire remonter les blocages rencontrés (la diapo des pièges courants sert de grille), et poser la question du TP 2 : on supprime un utilisateur qui possède des objets, que deviennent ses objets ? Pour le TP 5 : faire lever la main aux groupes qui ne l'ont pas terminé, rappeler qu'il est un prérequis de la séance 3.</p>
     <p>Journal de bord : laisser 5 minutes pour le compléter (ce qui a bloqué, ce que vous feriez autrement ou plus tôt, ce qui a bien marché, ce qui était fluide). Faire citer une ou deux entrées à voix haute : ce qui a bloqué aujourd'hui sert de point de départ au rappel de la prochaine séance.</p>
-    <p>Annonce séance 3 : les données vont enfin survivre au redémarrage de l'application. Les repositories en mémoire seront remplacés sans toucher aux services : c'est la promesse de la séance 1 qui se réalise.</p>
+    <p>Annonce séance 3 : les données vont enfin survivre au redémarrage de l'application, comptes et mots de passe hachés compris. Les repositories en mémoire seront remplacés sans toucher aux services : c'est la promesse de la séance 1 qui se réalise.</p>
   </aside>
 
 </div>

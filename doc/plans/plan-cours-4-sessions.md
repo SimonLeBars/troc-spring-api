@@ -96,7 +96,7 @@ Exception à la structure type : pas de checkpoint #1. Toute la théorie (y comp
 - **Bilan de fin de séance (checkpoint)** : synthèse, blocages rencontrés, 5 min de journal de bord.
 - **Bonus** : gestion d'erreurs globale (`@RestControllerAdvice`) ; validation des entrées (`@Valid`) ; profils. Le temps gagné sur les rappels REST doit permettre à la plupart des groupes d'atteindre au moins le premier. Ils restent en bonus (pas dans le noyau) : les supports des séances 3 et 4 et le code de référence s'appuient sur `ResponseStatusException`, et `@Valid` demande une dépendance supplémentaire.
 
-Supports : `../cours/02-seance-2-configuration-rest.html` (à renommer `02-seance-2-configuration-rest-securite.html` avec l'ajout de la partie sécurité), `../tp/02-tp2-api-rest.md`, `../tp/03-tp3-configuration.md`, `../tp/04-tp4-dto-proposer-troc.md`, `../tp/05-tp5-securite-authentification.md`.
+Supports : `../cours/02-seance-2-configuration-rest-securite.html`, `../tp/02-tp2-api-rest.md`, `../tp/03-tp3-configuration.md`, `../tp/04-tp4-dto-proposer-troc.md`, `../tp/05-tp5-securite-authentification.md`.
 
 ### À faire avant la session
 - [x] Rédiger le support de TP (externalisation + endpoints CRUD + troc)

@@ -256,7 +256,7 @@
       <li><b>1 · Aspect de log</b> <span>le noyau : tout le monde le termine</span></li>
       <li><b>2 · Tests unitaires</b> <span>les règles d'acceptation de TradeService, avec Mockito</span></li>
       <li><b>3 · Test d'intégration</b> <span>l'API de bout en bout, avec MockMvc et une base de test</span></li>
-      <li><b>4 · En avance</b> <span>chronométrer avec @Around, tester le rollback, TP 5 (sécurité)</span></li>
+      <li><b>4 · En avance</b> <span>chronométrer avec @Around, tester le rollback, un vrai jeton de bout en bout</span></li>
       <li class="hl"><b>Si le temps manque</b> <span>on coupe par le bas de la liste, jamais par le haut</span></li>
     </ul>
     <div class="pageno">04</div>
@@ -443,7 +443,7 @@
     <p>Lire le pointcut de gauche à droite : execution( type de retour · package.Classe · .méthode · (arguments) ). * = n'importe quoi, (..) = n'importe quels arguments. Donc : toutes les méthodes publiques de TradeService.</p>
     <p>En console, un accept donne : « → accept [7, 2] », puis éventuellement « ✗ accept : 409 CONFLICT "Stock insuffisant" ».</p>
     <p>Spring Boot 4 : le starter s'appelle spring-boot-starter-aspectj (anciennement spring-boot-starter-aop, nom encore présent dans beaucoup de tutoriels).</p>
-    <p>JoinPoint donne accès à la méthode appelée et à ses arguments : suffisant pour un log. Attention à ne pas journaliser de données sensibles (mots de passe, plus tard).</p>
+    <p>JoinPoint donne accès à la méthode appelée et à ses arguments : suffisant pour un log. Attention à ne pas journaliser de données sensibles : un aspect sur UserService verrait passer les mots de passe de l'inscription. L'utilisateur connecté, lui, est une bonne information à tracer.</p>
   </aside>
 
   <!-- ============ 10 · QUAND ============ -->
@@ -651,11 +651,11 @@
 
     <span class="an">@Test</span>
     <span class="kw">void</span> createdUserIsListed() <span class="kw">throws</span> Exception {
-        mvc.perform(post(<span class="kw">"/users"</span>).contentType(MediaType.APPLICATION_JSON)
-                                  .content(<span class="kw">"{\"name\": \"Alice\"}"</span>))
+        mvc.perform(post(<span class="kw">"/users"</span>).contentType(MediaType.APPLICATION_JSON)  <span class="cm">// inscription : ouverte</span>
+                                  .content(<span class="kw">"{\"name\": \"Alice\", \"username\": \"alice\", …}"</span>))
            .andExpect(status().isCreated())
            .andExpect(jsonPath(<span class="kw">"$.id"</span>).isNumber());
-        mvc.perform(get(<span class="kw">"/users"</span>))
+<span class="good">        mvc.perform(get(<span class="kw">"/users"</span>).with(jwt()))         <span class="cm">// un utilisateur connecté simulé</span></span>
            .andExpect(status().isOk())
            .andExpect(jsonPath(<span class="kw">"$[*].name"</span>, hasItem(<span class="kw">"Alice"</span>)));
     }
@@ -669,6 +669,7 @@
     <p>Spring Boot 4 : @AutoConfigureMockMvc est obligatoire avec @SpringBootTest, et vient de la dépendance de test spring-boot-starter-webmvc-test. Vérifier qu'elle est dans le pom.xml (start.spring.io l'ajoute normalement).</p>
     <p>@Transactional sur une classe de test : Spring fait un ROLLBACK à la fin de chaque test au lieu d'un COMMIT. Les tests ne se polluent pas entre eux. Ça marche avec MockMvc parce que la requête s'exécute dans le même thread.</p>
     <p>Adapter le code de statut attendu (201 ou 200) à ce que le groupe a choisi en séance 2.</p>
+    <p>Depuis le TP 5, toute requête sans jeton répond 401 : .with(jwt()) (spring-security-test) simule un utilisateur connecté, avec le subject choisi par le test (jwt().jwt(j -&gt; j.subject("2"))). Ne pas utiliser @WithMockUser : il ne fournit pas de Jwt, et @AuthenticationPrincipal Jwt recevrait null.</p>
   </aside>
 
   <!-- ============ 16 · QUE TESTER OÙ ============ -->
@@ -678,7 +679,7 @@
     <h3>Chaque chose à son étage</h3>
     <ul>
       <li><b>Règles métier</b> <span>stock insuffisant, mauvais destinataire, troc déjà exécuté → unitaire</span></li>
-      <li><b>Le contrat HTTP</b> <span>URL, JSON, codes de statut 201, 404, 409 → intégration</span></li>
+      <li><b>Le contrat HTTP</b> <span>URL, JSON, codes 201, 401, 403, 404, 409 → intégration</span></li>
       <li><b>Les contraintes SQL</b> <span>FK, CHECK, UNIQUE réellement appliquées → intégration</span></li>
       <li><b>La transaction</b> <span>échec au milieu, stocks intacts : l'expérience de la séance 3 → intégration</span></li>
       <li class="hl"><b>Pour le projet</b> <span>chaque test porte le nom de la règle qu'il protège</span></li>
@@ -820,13 +821,13 @@
         <div class="v"><b>TradeServiceTest</b> : trois règles d'acceptation avec Mockito, puis un test d'intégration MockMvc sur /users ou /trades.<br><br>Supprimer l'appel à checkStock : quel test passe au rouge ? Puis le remettre.</div>
       </div>
     </div>
-    <div class="memo"><b>EN AVANCE ?</b>TP 5 (sécurité), annexe 1 (OpenAPI), ou bonus : tester le rollback. <b>FIN DE SÉANCE</b>Checkpoint #2 : bilan, puis 5 min de journal de bord.</div>
+    <div class="memo"><b>EN AVANCE ?</b>Bonus : tester le rollback, un vrai jeton de bout en bout, annexe 1 (OpenAPI). <b>FIN DE SÉANCE</b>Checkpoint #2 : bilan, puis 5 min de journal de bord.</div>
     <div class="pageno">22</div>
   </section>
   <aside class="notes">
     <p>Diapo projetée pendant tout le TP 9. Durée indicative : 60 à 75 min. Les trois règles suggérées dans le support : stock insuffisant (409, rien d'écrit), mauvais destinataire (403), troc déjà exécuté (409). Plus le cas nominal si le temps le permet.</p>
     <p>L'expérience montre l'intérêt du test : une régression introduite volontairement est détectée en une seconde, avec un message qui pointe la règle cassée.</p>
-    <p>TP 5 (Spring Security) : son expérimentation commence par ajouter la dépendance seule, qui verrouille tout (401 partout) et fait échouer les tests d'intégration du TP 9. Le cours correspondant est l'annexe Spring Security, à lire en autonomie.</p>
+    <p>Sécurité : les tests d'intégration sont écrits avec .with(jwt()) dès le départ. Le support ajoute deux cas : 401 sans jeton, 403 quand un utilisateur qui n'est pas le destinataire accepte le troc. Le bonus « test de bout en bout » traverse la vraie chaîne : inscription, POST /auth/token, puis requête avec l'en-tête Bearer.</p>
     <p>Journal de bord : laisser 5 minutes en fin de checkpoint #2 pour le compléter (ce qui a bloqué, ce que vous feriez autrement ou plus tôt, ce qui a bien marché, ce qui était fluide). Faire citer une ou deux entrées à voix haute : ce qui a bloqué aujourd'hui sert de point de départ au rappel de la prochaine séance.</p>
   </aside>
 
