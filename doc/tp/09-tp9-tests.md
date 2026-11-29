@@ -393,6 +393,8 @@ Une fois le test vert, retirez `@Transactional` de `accept` : le test doit passe
 
 Un projet couvert par des tests est un projet où l'on voit tout de suite ce qu'un changement casse : c'est ce qui vous permettra, dans le projet de groupe, de modifier le code des autres sans crainte.
 
+Deux sujets bonus (`sujets-bonus.md`) prolongent ce TP : Testcontainers, pour lancer les tests d'intégration sur une vraie PostgreSQL, et ArchUnit, pour écrire les règles d'architecture sous forme de tests.
+
 ## Pour aller plus loin
 
 - [JUnit 5 — Guide de l'utilisateur](https://junit.org/junit5/docs/current/user-guide/), en particulier [les assertions](https://junit.org/junit5/docs/current/user-guide/#writing-tests-assertions)

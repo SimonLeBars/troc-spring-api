@@ -240,6 +240,72 @@ Cette question (deux opérations qui se disputent le même stock) reviendra sous
 
 Si vous avez fait le bonus `@Valid` du TP 2, appliquez-le à `ProposeTradeRequest` : les annotations de validation se placent directement sur les composants du record (`@NotNull Long proposerId`, `@Positive int offeredQuantity`…). Quelles règles du tableau peuvent passer dans le record, et lesquelles doivent rester dans le service ?
 
+### Bonus 4 — Générer la conversion requête → entité : MapStruct (hors Spring)
+
+> **MapStruct ne fait pas partie de Spring** : c'est une bibliothèque indépendante, courante dans les projets qui séparent objets de requête et entités.
+
+Dans `TradeService`, la construction du `Trade` recopie la requête champ par champ : une ligne `trade.setXxx(request.xxx())` par champ. Ajoutez un champ à `Trade` et oubliez la ligne correspondante : le code compile, et le champ vaut `null` (ou `0`) en silence. [MapStruct](https://mapstruct.org/) écrit cette conversion à votre place, **pendant la compilation**, et refuse de compiler si un champ est oublié.
+
+1. Dans `pom.xml`, MapStruct n'est pas géré par Spring Boot : fixez sa version dans `<properties>` (`<mapstruct.version>1.6.3</mapstruct.version>`), puis ajoutez la dépendance :
+
+   ```xml
+   <dependency>
+       <groupId>org.mapstruct</groupId>
+       <artifactId>mapstruct</artifactId>
+       <version>${mapstruct.version}</version>
+   </dependency>
+   ```
+
+2. Comme Lombok (bonus 3 du TP 2), MapStruct est un **processeur d'annotations** : depuis Java 23, il faut le déclarer dans `maven-compiler-plugin`. Dans `<build><plugins>`, à côté de `spring-boot-maven-plugin` :
+
+   ```xml
+   <plugin>
+       <groupId>org.apache.maven.plugins</groupId>
+       <artifactId>maven-compiler-plugin</artifactId>
+       <configuration>
+           <annotationProcessorPaths>
+               <path>
+                   <groupId>org.mapstruct</groupId>
+                   <artifactId>mapstruct-processor</artifactId>
+                   <version>${mapstruct.version}</version>
+               </path>
+           </annotationProcessorPaths>
+       </configuration>
+   </plugin>
+   ```
+
+   **Si vous utilisez aussi Lombok**, le plugin existe déjà : ajoutez `mapstruct-processor` **après** le `<path>` de Lombok, puis un troisième `<path>` : `org.projectlombok:lombok-mapstruct-binding`, version `0.2.0`. MapStruct doit lire les getters et les setters que Lombok génère ; sans ce lien, il peut passer avant Lombok et ne trouver aucune propriété (`Unknown property … in result type`).
+
+3. Écrivez l'interface, dans `fr.cours.troc.trade` :
+
+   ```java
+   @Mapper(componentModel = "spring",                     // la classe générée est un bean Spring
+           unmappedTargetPolicy = ReportingPolicy.ERROR)  // un champ du Trade oublié = erreur de compilation
+   public interface TradeMapper {
+
+       @Mapping(target = "id", ignore = true)     // attribué par le repository
+       @Mapping(target = "status", ignore = true) // décidé par le service
+       Trade toTrade(ProposeTradeRequest request);
+   }
+   ```
+
+   MapStruct associe les champs **par leur nom** (`request.offeredQuantity()` → `trade.setOfferedQuantity(…)`). Compilez : la classe `TradeMapperImpl`, annotée `@Component`, apparaît dans `target/generated-sources/annotations`. Ouvrez-la : c'est du Java ordinaire, la même recopie que la vôtre.
+
+4. Dans `TradeService`, recevez un `TradeMapper` par le constructeur, comme toute autre dépendance, et remplacez la recopie par `mapper.toTrade(request)`. Le statut `PROPOSED` reste fixé par le service : c'est une décision métier, pas une conversion.
+
+5. Provoquez les erreurs, et lisez-les :
+   - retirez `@Mapping(target = "id", ignore = true)` : `Unmapped target property: "id"` ;
+   - renommez `offeredQuantity` en `offeredQty` dans le record : quelle propriété MapStruct signale-t-il, et pourquoi ne dit-il rien du composant `offeredQty`, qui n'est plus lu par personne ?
+
+Au TP 5, `proposerId` disparaîtra de la requête : le proposeur sera lu dans le jeton. MapStruct vous le signalera à la compilation (`Unmapped target property: "proposerId"`). Deux réponses possibles : l'ignorer et le fixer dans le service, comme le statut, ou le passer en second paramètre (`toTrade(ProposeTradeRequest request, Long proposerId)`).
+
+Pour aller plus loin, convertissez aussi l'entité en un objet de **réponse** (un record `TradeResponse`, qui ne montre que ce que le client doit voir) : `TradeResponse toResponse(Trade trade)`.
+
+- Pour sept champs, MapStruct vaut-il une dépendance et un processeur d'annotations de plus ? À partir de combien de champs, ou de combien de conversions ?
+- Qu'apporte-t-il par rapport à une conversion écrite à la main, dans un constructeur de `Trade` ou une méthode `toTrade()` du record ?
+
+Notez votre choix et sa raison dans le journal de bord. Documentation : [MapStruct — guide de référence](https://mapstruct.org/documentation/stable/reference/html/), [MapStruct — FAQ, avec Lombok](https://mapstruct.org/faq/#Can-I-use-MapStruct-together-with-Project-Lombok).
+
 ## Pour aller plus loin
 
 - [Martin Fowler — Data Transfer Object](https://martinfowler.com/eaaCatalog/dataTransferObject.html)

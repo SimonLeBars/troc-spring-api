@@ -38,4 +38,5 @@ priorité Spring GraphQL (doublon de REST) et Redis / MongoDB (doublon de JPA).
 ## Validés
 
 - **MapStruct** et **Lombok** : retenus comme bonus de TP (voir la section 6 de
-  [`evolution-seance-2-securite.md`](evolution-seance-2-securite.md)).
+  [`evolution-seance-2-securite.md`](evolution-seance-2-securite.md)), rédigés en bonus 4 du TP 4
+  et bonus 3 du TP 2.

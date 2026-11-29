@@ -119,7 +119,8 @@ tests → 08.
     (`ProposeTradeRequest` → `Trade`), voire un objet de réponse. Montrer l'erreur de compilation
     quand un champ n'est pas mappé. Si Lombok est aussi utilisé, ordre des processeurs
     d'annotations (`lombok-mapstruct-binding`).
-- Référencé depuis `00-organisation-des-tp.md` et la diapo de clôture de chaque séance.
+- Référencé depuis `00-organisation-des-tp.md` (et le TP 9), **pas dans les diapos** : les sujets
+  bonus ne sont pas évoqués en cours.
 - **Notation** : valorisable (présenté dans les choix techniques, justifié dans `JOURNAL.md`), non
   obligatoire, aucune pénalité pour les groupes qui n'en font pas.
 
@@ -151,7 +152,7 @@ Chaque lot est présenté (fichiers + message de commit) pour accord avant commi
   - [x] Séance 3 : TP 5 prérequis, TP 6 (`password_hash`, console H2) et TP 7 (accept sans corps).
   - [x] Séance 4 : plus de TP 5 en avance, test d'intégration avec `jwt()`, 401 / 403.
   - [x] Renvois vers le nouveau nom du deck (plan du cours).
-  - [ ] Relecture de la partie 04 par Simon (à tailler).
+  - [x] Relecture de la partie 04 par Simon.
   - [x] Séances 3 et 4 : plus de checkpoint intermédiaire. La partie 03 (pièges courants) passe dans
     le bloc théorique (35 min), une diapo « Place aux TP 6 et 7 » / « Place aux TP 8 et 9 »,
     la synthèse devient le checkpoint de fin de séance ; plan du cours (structure type) aligné.
@@ -159,8 +160,17 @@ Chaque lot est présenté (fichiers + message de commit) pour accord avant commi
     TP 1 à 4, repository en mémoire, Mallory et `403` sur le compte d'un autre, `/error`, Bruno ;
     la diapo des tests devient « la sécurité dans la suite du cours » (TP 6 à 9), les rôles sont
     présentés comme le bonus 1.
-- [ ] **5. Sujets bonus** : `doc/tp/sujets-bonus.md` et ses renvois. En attente de la validation
-  des candidats de [`sujets-bonus-en-attente.md`](sujets-bonus-en-attente.md).
+- [ ] **5. Sujets bonus** : `doc/tp/sujets-bonus.md` et ses renvois.
+  - [x] `doc/tp/sujets-bonus.md` avec la liste de la section 6 (3 sujets en séance 1, 5 en
+    séance 2, 5 en séance 3, 6 en séance 4) : à quoi il sert, application au troc, dépendance
+    (vérifiée pour Boot 4.1 : starters modulaires, `resilience4j-spring-boot4`, Modulith 2.1.x),
+    liens ; distinction avec les bonus de TP, méthode (une branche par sujet), notation.
+  - [x] Bonus de TP hors Spring : Lombok (bonus 3 du TP 2), MapStruct (bonus 4 du TP 4). Extraits
+    `pom.xml` vérifiés sur une copie du projet (Java 25, Boot 4.1.1, Lombok + MapStruct +
+    `lombok-mapstruct-binding`, `./mvnw verify` vert, messages d'erreur de MapStruct relevés).
+  - [x] Renvois : `00-organisation-des-tp.md`, TP 9 (« Et ensuite »). Aucun renvoi dans les decks.
+  - [ ] Candidats de [`sujets-bonus-en-attente.md`](sujets-bonus-en-attente.md) : toujours en
+    attente de validation.
 - [ ] **6. PDF** : régénération (séance 2, TP, fiches), après la relecture du deck par Simon.
 
 ## Points restant ouverts

@@ -278,6 +278,64 @@ Plutôt que de tester chaque champ à la main, déclarez les contraintes sur la 
 
 Un objet sans nom ou avec une quantité négative est refusé en `400` avant même d'entrer dans le service. Documentation : [Spring Guide — Validating Form Input](https://spring.io/guides/gs/validating-form-input) et [la liste des contraintes](https://jakarta.ee/specifications/bean-validation/3.1/apidocs/jakarta/validation/constraints/package-summary).
 
+### Bonus 3 — Moins de code répétitif : Lombok (hors Spring)
+
+> **Lombok ne fait pas partie de Spring** : c'est une bibliothèque indépendante, mais vous la croiserez dans une grande partie des projets Spring en entreprise.
+
+`User` et `Item` sont surtout faits de getters et de setters, générés par IntelliJ et à régénérer à chaque champ ajouté. [Lombok](https://projectlombok.org/) les écrit à votre place **pendant la compilation** : vous posez une annotation, le fichier `.class` contient les méthodes, et le reste du code les appelle comme si vous les aviez écrites.
+
+1. Ajoutez la dépendance dans `pom.xml` (sa version est gérée par Spring Boot) :
+
+   ```xml
+   <dependency>
+       <groupId>org.projectlombok</groupId>
+       <artifactId>lombok</artifactId>
+       <optional>true</optional> <!-- utile à la compilation seulement -->
+   </dependency>
+   ```
+
+2. Lombok est un **processeur d'annotations** : un programme que le compilateur lance pendant la compilation. Depuis Java 23, le compilateur ne lance plus les processeurs qu'il trouve tout seul : il faut les déclarer. Dans `<build><plugins>`, à côté de `spring-boot-maven-plugin` :
+
+   ```xml
+   <plugin>
+       <groupId>org.apache.maven.plugins</groupId>
+       <artifactId>maven-compiler-plugin</artifactId>
+       <configuration>
+           <annotationProcessorPaths>
+               <path>
+                   <groupId>org.projectlombok</groupId>
+                   <artifactId>lombok</artifactId>
+                   <version>${lombok.version}</version> <!-- la version choisie par Spring Boot -->
+               </path>
+           </annotationProcessorPaths>
+       </configuration>
+   </plugin>
+   ```
+
+   Rechargez Maven. IntelliJ intègre le support de Lombok ; s'il propose d'activer le traitement des annotations (*annotation processing*), acceptez.
+
+3. Dans `Item`, supprimez les getters et les setters, et annotez la classe :
+
+   ```java
+   @Getter   // un getter par champ
+   @Setter   // un setter par champ
+   public class Item {
+       private Long id;
+       …
+   }
+   ```
+
+4. Relancez l'application : les requêtes Bruno sur `/items` répondent exactement comme avant. Dans IntelliJ, la vue **Structure** (`Alt+7`, `Cmd+7` sous macOS) liste pourtant les getters et les setters : ils existent bien, dans le `.class`. À la compilation, des avertissements `sun.misc.Unsafe … has been called by lombok.permit.Permit` sont sans conséquence : Lombok s'appuie sur des mécanismes internes du compilateur que Java prévoit de retirer.
+
+Lombok fournit d'autres annotations : `@NoArgsConstructor` et `@AllArgsConstructor` (constructeurs), `@ToString`, `@Builder`, `@RequiredArgsConstructor` (un constructeur pour chaque champ `final` : très utilisé pour l'injection par constructeur des services), et `@Data`, qui regroupe getters, setters, `equals`, `hashCode` et `toString`. Méfiez-vous de `@Data` sur une entité : son `equals` compare **tous** les champs, `id` compris, alors que l'`id` change à l'enregistrement.
+
+Java a aussi sa propre réponse au code répétitif : le [`record`](https://dev.java/learn/records/) (vous l'utiliserez au TP 4). `public record Point(int x, int y) {}` génère le constructeur, les accesseurs `x()` et `y()`, `equals`, `hashCode` et `toString`, sans aucune bibliothèque. Mais un record est **immuable** : pas de setter.
+
+- Pourquoi `User` et `Item` ne peuvent-elles pas devenir des records sans changer d'autres classes ? Regardez qui modifie un objet après sa création (le repository qui attribue l'`id`, le `PUT`…).
+- À quoi sert encore Lombok quand Java a les records ? Et que coûte-t-il : que voit un collègue qui ouvre `Item.java` sans connaître Lombok ? Que se passe-t-il à la prochaine version de Java, si Lombok n'est pas encore à jour ?
+
+Notez votre choix (Lombok, records, ou du code écrit à la main) et sa raison dans le journal de bord. Documentation : [Lombok — fonctionnalités](https://projectlombok.org/features/), [Lombok — Maven](https://projectlombok.org/setup/maven), [dev.java — Records](https://dev.java/learn/records/).
+
 ## Pour aller plus loin
 
 - [Spring Framework — Annotated Controllers](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html) (`@PathVariable`, `@RequestParam`, `@RequestBody`, `ResponseEntity`)

@@ -60,7 +60,9 @@ Chaque mise en place se termine par une **liste de vérification** : tant qu'ell
 
 ### Et ensuite : les bonus
 
-Chaque TP propose quelques bonus, pour aller plus loin sur le même concept. Ils sont facultatifs : un groupe peut aussi bien faire les bonus que passer au TP suivant.
+Chaque TP propose quelques bonus, pour aller plus loin sur le même concept. Ils sont facultatifs : un groupe peut aussi bien faire les bonus que passer au TP suivant. Deux d'entre eux présentent des bibliothèques qui ne font pas partie de Spring, très répandues dans les projets Spring : Lombok (TP 2) et MapStruct (TP 4).
+
+Au-delà des TP, **`sujets-bonus.md`** propose pour chaque séance des sujets de l'écosystème Spring **qui ne sont pas vus en cours** (Actuator, Flyway, le cache, Resilience4j…), à explorer seuls dans le projet de groupe, en particulier en séance 5. Ils sont valorisables à l'évaluation s'ils sont présentés dans vos choix techniques et justifiés dans le journal de bord, mais jamais obligatoires.
 
 ## Travailler en groupe
 
