@@ -214,18 +214,18 @@
   <section class="slide s-content">
     <div class="bar"></div>
     <div class="tag">RAPPEL · SÉANCE 1</div>
-    <h3>Où en est-on ?</h3>
+    <h3>Où en est-on&nbsp;?</h3>
     <ul>
       <li><b>Acquis</b> <span>injection par constructeur, beans Spring, GET et POST /users en mémoire</span></li>
       <li><b>Il manque</b> <span>les objets, les trocs, des URLs comme /users/42, des codes de statut justes</span></li>
       <li><b>Il reste en dur</b> <span>les règles métier chiffrées, enfouies dans le code Java</span></li>
-      <li><b>Journal de bord</b> <span>notez dans JOURNAL.md, à chaque TP, ce qui bloque, ce qui pourrait être plus efficace, ce qui marche, ce qui est fluide</span></li>
+      <li><b>Journal de bord</b> <span>2 lignes par TP dans JOURNAL.md : un choix et sa raison (ex. 404 ou 403 d'abord&nbsp;?), un blocage et ce qui l'a débloqué. À la présentation, ce sont vos réponses aux «&nbsp;pourquoi&nbsp;?&nbsp;»</span></li>
       <li class="hl"><b>Fin de séance</b> <span>CRUD users et items, proposer un troc, règles dans la configuration, routes protégées par jeton</span></li>
     </ul>
     <div class="pageno">02</div>
   </section>
   <aside class="notes">
-    <p>Journal de bord : demander à un ou deux groupes ce qu'ils ont noté à la séance précédente (un blocage, une chose qu'ils feraient autrement). Rappeler de le compléter à la fin de chaque TP.</p>
+    <p>Journal de bord : demander à un ou deux groupes un choix noté à la séance précédente et sa raison. Insister sur l'intérêt : à la présentation, le jury demandera «&nbsp;pourquoi&nbsp;?&nbsp;», et on se souvient de la solution, pas de la raison. Deux lignes par TP suffisent.</p>
     <p>Rappel de 2 minutes, pas plus. Les étudiants ont déjà écrit des API REST dans une autre technologie : les verbes, les codes de statut et la conception des URLs sont connus. Ce qui est nouveau aujourd'hui, c'est la configuration externalisée et la façon de dire tout ça en Spring.</p>
     <p>Les données restent en mémoire toute la séance : la base H2 arrive en séance 3.</p>
   </aside>
@@ -239,7 +239,7 @@
       <li><b>01 · Externaliser la configuration</b> <span>valeurs en dur, fichier, @Value, sources</span><span class="dur">10 min</span></li>
       <li><b>02 · REST : vos réflexes, en Spring</b> <span>rappel express, annotations, codes de statut</span><span class="dur">10 min</span></li>
       <li><b>03 · Vers les trocs</b> <span>proposer un troc, requête ≠ entité</span><span class="dur">5 min</span></li>
-      <li><b>04 · Qui appelle l'API ?</b> <span>authentification, 401 et 403, jeton JWT</span><span class="dur">10 min</span></li>
+      <li><b>04 · Qui appelle l'API&nbsp;?</b> <span>authentification, 401 et 403, jeton JWT</span><span class="dur">10 min</span></li>
       <li class="hl"><b>Puis · TP 2 à 5</b> <span>users et items, configuration, proposer un troc, sécuriser l'API</span></li>
       <li><b>Fin de séance · Checkpoint</b> <span>bilan collectif et journal de bord</span></li>
     </ul>
@@ -259,7 +259,7 @@
         <div>Le problème des valeurs en dur</div>
         <div>application.properties</div>
         <div>@Value et @ConfigurationProperties</div>
-        <div>D'où vient la valeur ?</div>
+        <div>D'où vient la valeur&nbsp;?</div>
       </div>
     </div>
     <div class="pageno">04</div>
@@ -282,12 +282,12 @@
     <span class="kw">return</span> items.save(item);
 }</pre>
     </div>
-    <div class="caption"><b>Pourquoi 20 ?</b> Personne ne le sait dans six mois. Et si le client veut 50 en production et 3 pour les tests, il faut modifier le code, recompiler et redéployer.</div>
+    <div class="caption"><b>Pourquoi 20&nbsp;?</b> Personne ne le sait dans six mois. Et si le client veut 50 en production et 3 pour les tests, il faut modifier le code, recompiler et redéployer.</div>
     <div class="pageno">05</div>
   </section>
   <aside class="notes">
     <p>Règle métier choisie pour la séance : un utilisateur ne peut pas proposer plus de N objets différents. C'est elle que les groupes externaliseront dans le TP 3.</p>
-    <p>Demander à la salle : « qui décide de ce 20 ? » → le client, pas le développeur. Une valeur qui peut changer sans que le code change n'a rien à faire dans le code.</p>
+    <p>Demander à la salle : «&nbsp;qui décide de ce 20&nbsp;?&nbsp;» → le client, pas le développeur. Une valeur qui peut changer sans que le code change n'a rien à faire dans le code.</p>
     <p>Même raisonnement que l'évolution 2 de la séance 1 : on veut changer un comportement sans toucher aux classes.</p>
   </aside>
 
@@ -411,7 +411,7 @@ server.port=8080
   <section class="slide s-diagram">
     <div class="bar"></div>
     <div class="tag">01 · PRIORITÉ DES SOURCES</div>
-    <h3>D'où vient la valeur ? La plus haute gagne</h3>
+    <h3>D'où vient la valeur&nbsp;? La plus haute gagne</h3>
     <svg viewBox="0 0 800 250" role="img" aria-label="Cinq sources de configuration, de la plus prioritaire à la moins prioritaire : ligne de commande, variables d'environnement, fichier de profil, application.properties, valeur par défaut">
       <line class="ln" x1="16" y1="240" x2="16" y2="6" marker-end="url(#arr)"/>
       <text class="t tm" x="38" y="125" text-anchor="middle" transform="rotate(-90 38 125)">priorité</text>
@@ -443,7 +443,7 @@ server.port=8080
     <p>Liste simplifiée : Spring Boot connaît d'autres sources, mais ces cinq couvrent 99 % des besoins.</p>
     <p>Variable d'environnement : majuscules, points remplacés par des underscores, tirets supprimés. Dans IntelliJ, elle se règle dans la configuration de lancement (Environment variables).</p>
     <p>Fichier de profil : activé avec spring.profiles.active=dev. C'était un bonus du TP 1, certains groupes l'ont déjà fait.</p>
-    <p>Usage dans le TP 4 : relancer avec TROC_TRADE_MAXPENDING=1 pour provoquer facilement l'erreur « trop de trocs en attente ».</p>
+    <p>Usage dans le TP 4 : relancer avec TROC_TRADE_MAXPENDING=1 pour provoquer facilement l'erreur «&nbsp;trop de trocs en attente&nbsp;».</p>
   </aside>
 
   <!-- ============ 10 · SECTION 02 ============ -->
@@ -473,9 +473,9 @@ server.port=8080
     <ul>
       <li><b>Des ressources</b> <span>des noms au pluriel : /users, /items/7, /trades</span></li>
       <li><b>Un verbe par intention</b> <span>GET lit · POST crée · PUT remplace · DELETE supprime</span></li>
-      <li><b>Où va l'information</b> <span>chemin : une ressource · ?param : un filtre · corps : les données</span></li>
+      <li><b>Où va l'information</b> <span>chemin : une ressource ·&nbsp;?param : un filtre · corps : les données</span></li>
       <li><b>Les codes</b> <span>200 · 201 · 204 &nbsp;|&nbsp; 400 · 404 · 409 &nbsp;|&nbsp; 500 = un bug</span></li>
-      <li class="hl"><b>400 ou 409 ?</b> <span>invalide en soi → 400 · valide, mais l'état des données s'y oppose → 409</span></li>
+      <li class="hl"><b>400 ou 409&nbsp;?</b> <span>invalide en soi → 400 · valide, mais l'état des données s'y oppose → 409</span></li>
     </ul>
     <div class="pageno">11</div>
   </section>
@@ -516,7 +516,7 @@ server.port=8080
     <p>Le verbe et le chemin se déclarent avec @GetMapping, @PostMapping, @PutMapping, @DeleteMapping. @RequestBody a déjà été vu en séance 1 sur POST /users : les nouveautés sont @PathVariable et @RequestParam.</p>
     <p>@RequestMapping sur la classe évite de répéter /items sur chaque méthode. Proposer aux groupes de faire la même chose sur UserController.</p>
     <p>Par défaut, un @RequestParam est obligatoire : sans required = false, GET /items sans paramètre renverrait 400.</p>
-    <p>Si on appelle GET /items/abc, Spring ne peut pas convertir « abc » en Long : réponse 400 automatique, sans une ligne de code.</p>
+    <p>Si on appelle GET /items/abc, Spring ne peut pas convertir «&nbsp;abc&nbsp;» en Long : réponse 400 automatique, sans une ligne de code.</p>
   </aside>
 
   <!-- ============ 13 · CHOISIR SON CODE ============ -->
@@ -556,7 +556,7 @@ server.port=8080
   <section class="slide s-content">
     <div class="bar"></div>
     <div class="tag">02 · PIÈGES COURANTS</div>
-    <h3>Ça ne marche pas : que dit la réponse ?</h3>
+    <h3>Ça ne marche pas : que dit la réponse&nbsp;?</h3>
     <ul>
       <li><b>415 Unsupported Media Type</b> <span>en-tête Content-Type: application/json oublié</span></li>
       <li><b>400 Bad Request</b> <span>JSON mal formé, ou /items/abc au lieu d'un nombre</span></li>
@@ -634,7 +634,7 @@ server.port=8080
     <div class="pageno">16</div>
   </section>
   <aside class="notes">
-    <p>On retrouve le Trade de la diapo fil rouge de la séance 1, mais seulement sa première étape : « Proposé ».</p>
+    <p>On retrouve le Trade de la diapo fil rouge de la séance 1, mais seulement sa première étape : «&nbsp;Proposé&nbsp;».</p>
     <p>Chaque vérification qui échoue produit un code de statut différent. Pour le stock insuffisant, le code est laissé au choix des groupes (400, 409 ou 422) : c'est un choix technique à justifier, exactement ce qui est évalué.</p>
     <p>Le TP ajoute deux vérifications en 400 qui ne figurent pas sur le schéma : troquer avec soi-même, quantités ≤ 0.</p>
     <p>proposerId dans le corps : faute d'authentification, le client se déclare lui-même. C'est le point de départ de la partie 04 et du TP 5.</p>
@@ -700,19 +700,19 @@ server.port=8080
     <div class="tag">PARTIE 04 · 10 MIN</div>
     <div class="num">04</div>
     <div>
-      <h2>Qui appelle l'API ?</h2>
+      <h2>Qui appelle l'API&nbsp;?</h2>
       <div class="list">
         <div>Aujourd'hui, n'importe qui peut être Bob</div>
         <div>Authentification et autorisation</div>
         <div>Se connecter une fois, présenter un jeton ensuite</div>
-        <div>Pourquoi un jeton ?</div>
+        <div>Pourquoi un jeton&nbsp;?</div>
         <div>L'objectif du TP 5</div>
       </div>
     </div>
     <div class="pageno">18</div>
   </section>
   <aside class="notes">
-    <p>Transition directe depuis le TP 4 : proposerId est envoyé dans le corps, « faute d'authentification ». Cette partie pose le problème et le mécanisme ; le détail (beans, configuration, pièges) est dans le support du TP 5 et dans l'annexe Spring Security, à lire en autonomie.</p>
+    <p>Transition directe depuis le TP 4 : proposerId est envoyé dans le corps, «&nbsp;faute d'authentification&nbsp;». Cette partie pose le problème et le mécanisme ; le détail (beans, configuration, pièges) est dans le support du TP 5 et dans l'annexe Spring Security, à lire en autonomie.</p>
   </aside>
 
   <!-- ============ 19 · LE PROBLÈME ============ -->
@@ -768,8 +768,8 @@ curl -X POST localhost:8080/auth/token \
     <div class="tag">04 · VOCABULAIRE</div>
     <h3>Deux questions, deux codes HTTP</h3>
     <ul>
-      <li><b>Authentification</b> <span>qui es-tu ? on le prouve : mot de passe, puis jeton</span></li>
-      <li><b>Autorisation</b> <span>as-tu le droit ? se décide une fois l'identité connue</span></li>
+      <li><b>Authentification</b> <span>qui es-tu&nbsp;? on le prouve : mot de passe, puis jeton</span></li>
+      <li><b>Autorisation</b> <span>as-tu le droit&nbsp;? se décide une fois l'identité connue</span></li>
       <li><b>Jeton (JWT)</b> <span>preuve d'identité signée par le serveur, qui expire</span></li>
       <li><b>401 Unauthorized</b> <span>pas authentifié : jeton absent, invalide ou expiré</span></li>
       <li class="hl"><b>403 Forbidden</b> <span>authentifié, mais pas autorisé à faire ça</span></li>
@@ -778,8 +778,8 @@ curl -X POST localhost:8080/auth/token \
   </section>
   <aside class="notes">
     <p>Toujours dans cet ordre : on ne peut pas décider de ce qu'une personne a le droit de faire tant qu'on ne sait pas qui elle est.</p>
-    <p>Piège de vocabulaire : 401 s'appelle « Unauthorized » mais signifie « non authentifié ». C'est une erreur historique de la norme HTTP. Retenir : 401 = je ne sais pas qui tu es, 403 = je sais qui tu es, et c'est non.</p>
-    <p>JWT = JSON Web Token, prononcé « jot ». Bearer = « porteur » : celui qui présente le jeton est considéré comme son titulaire, d'où l'importance de ne pas le laisser fuiter.</p>
+    <p>Piège de vocabulaire : 401 s'appelle «&nbsp;Unauthorized&nbsp;» mais signifie «&nbsp;non authentifié&nbsp;». C'est une erreur historique de la norme HTTP. Retenir : 401 = je ne sais pas qui tu es, 403 = je sais qui tu es, et c'est non.</p>
+    <p>JWT = JSON Web Token, prononcé «&nbsp;jot&nbsp;». Bearer = «&nbsp;porteur&nbsp;» : celui qui présente le jeton est considéré comme son titulaire, d'où l'importance de ne pas le laisser fuiter.</p>
   </aside>
 
   <!-- ============ 21 · LES DEUX TEMPS ============ -->
@@ -851,7 +851,7 @@ curl -X POST localhost:8080/auth/token \
   <aside class="notes">
     <p>Temps 1 : le seul moment où le mot de passe circule. AuthenticationManager charge le compte (UserDetailsService, notre code, qui lit le repository) et compare le mot de passe au haché BCrypt. Succès : JwtEncoder signe un jeton avec une clé que seul le serveur connaît. Échec : 401.</p>
     <p>Temps 2 : un filtre lit l'en-tête Authorization: Bearer, JwtDecoder vérifie la signature et la date d'expiration. Le contrôleur récupère ensuite le jeton vérifié avec @AuthenticationPrincipal : l'id de l'utilisateur est dedans.</p>
-    <p>Un filtre s'exécute avant le DispatcherServlet de Spring MVC, donc avant tout contrôleur : un 401 ne passe jamais par votre code. Les 403 « ce n'est pas votre compte » du TP 5 viennent en revanche du service.</p>
+    <p>Un filtre s'exécute avant le DispatcherServlet de Spring MVC, donc avant tout contrôleur : un 401 ne passe jamais par votre code. Les 403 «&nbsp;ce n'est pas votre compte&nbsp;» du TP 5 viennent en revanche du service.</p>
     <p>Encore de l'IoC : on ne réécrit pas la chaîne, on fournit des beans (UserDetailsService, PasswordEncoder, JwtEncoder, JwtDecoder, SecurityFilterChain) que Spring branche aux bons endroits.</p>
   </aside>
 
@@ -859,7 +859,7 @@ curl -X POST localhost:8080/auth/token \
   <section class="slide s-diagram">
     <div class="bar"></div>
     <div class="tag">04 · CHOISIR</div>
-    <h3>Pourquoi un jeton plutôt que Basic ou une session ?</h3>
+    <h3>Pourquoi un jeton plutôt que Basic ou une session&nbsp;?</h3>
     <svg viewBox="0 0 800 268" role="img" aria-label="Comparaison de trois modes d'authentification : HTTP Basic, session avec cookie, jeton JWT, retenu pour le cours">
       <rect class="box-strong" x="160" y="0" width="200" height="38" rx="4"/>
       <text class="t tb" x="260" y="24" text-anchor="middle">HTTP Basic</text>
@@ -901,7 +901,7 @@ curl -X POST localhost:8080/auth/token \
       <text class="t tm" x="384" y="264">sites rendus côté serveur</text>
       <text class="t tm" x="600" y="264">API + front Angular, mobile</text>
     </svg>
-    <div class="caption">Un bon sujet pour l'oral : <b>pourquoi pas Basic ?</b> Le mot de passe et BCrypt ne servent qu'une fois, le reste est signé et expire.</div>
+    <div class="caption">Un bon sujet pour l'oral : <b>pourquoi pas Basic&nbsp;?</b> Le mot de passe et BCrypt ne servent qu'une fois, le reste est signé et expire.</div>
     <div class="pageno">22</div>
   </section>
   <aside class="notes">
@@ -958,7 +958,7 @@ curl -X POST localhost:8080/auth/token \
   </section>
   <aside class="notes">
     <p>Ce jeton est réel, signé avec la clé de dev de l'annexe Spring Security. Le coller dans un décodeur JWT en ligne permet de vérifier son contenu et sa signature : bonne démonstration en direct, c'est aussi l'étape 4 de l'expérimentation du TP 5.</p>
-    <p>Pourquoi Mallory ne peut pas fabriquer un jeton « sub: 2 » : la signature est calculée avec une clé secrète que seul le serveur connaît. Elle peut changer le contenu, mais pas recalculer une signature valide. D'où la règle du TP : la clé vient de TROC_JWT_SECRET, jamais de git.</p>
+    <p>Pourquoi Mallory ne peut pas fabriquer un jeton «&nbsp;sub: 2&nbsp;» : la signature est calculée avec une clé secrète que seul le serveur connaît. Elle peut changer le contenu, mais pas recalculer une signature valide. D'où la règle du TP : la clé vient de TROC_JWT_SECRET, jamais de git.</p>
     <p>Conséquence : ne jamais mettre dans un jeton une information qui ne doit pas être lue (mot de passe, données personnelles). Le jeton est une carte d'identité, pas un coffre-fort.</p>
   </aside>
 
@@ -1006,7 +1006,7 @@ curl -X POST localhost:8080/auth/token \
         <div class="v">Inscription, POST /auth/token, jeton Bearer exigé, proposeur lu dans le jeton.</div>
       </div>
     </div>
-    <div class="memo"><b>À VÉRIFIER</b>Chaque endpoint avec Bruno ou curl -i : le bon code, pas seulement le bon JSON (409 du TP 4 : TROC_TRADE_MAXPENDING=1).<br><b>JALON</b>TP 2 à 5 : le TP 5 est un prérequis de la séance 3.<br><b>EN AVANCE ?</b>@RestControllerAdvice, @Valid, annexe 1 (bouton Authorize), puis TP 6. <b>FIN</b>Checkpoint et journal de bord.</div>
+    <div class="memo"><b>À VÉRIFIER</b>Chaque endpoint avec Bruno ou curl -i : le bon code, pas seulement le bon JSON (409 du TP 4 : TROC_TRADE_MAXPENDING=1).<br><b>JALON</b>TP 2 à 5 : le TP 5 est un prérequis de la séance 3.<br><b>EN AVANCE&nbsp;?</b>@RestControllerAdvice, @Valid, annexe 1 (bouton Authorize), puis TP 6. <b>FIN</b>Checkpoint et journal de bord.</div>
     <div class="pageno">25</div>
   </section>
   <aside class="notes">
@@ -1015,7 +1015,7 @@ curl -X POST localhost:8080/auth/token \
     <p>Repère de rythme en circulant entre les groupes : TP 2 terminé au premier tiers du temps de TP, puis TP 3-4 et TP 5 menés en parallèle. Un groupe encore sur le TP 2 au premier tiers passe directement aux mises en place, sans les expérimentations.</p>
     <p>Le détail des endpoints attendus (verbes, chemins, codes) est dans les supports de TP. Le CRUD y est moins guidé qu'en séance 1 : les étudiants savent ce qu'est un CRUD, ils cherchent seulement comment l'écrire en Spring.</p>
     <p>Suggestion d'organisation pour les groupes de 4 (détail dans 00-organisation-des-tp.md) : binôme A sur user/ au TP 2, puis TP 3 et TP 4 ; binôme B sur item/ au TP 2, puis TP 5 (inscription, jetons, routes protégées). Les deux binômes se retrouvent pour brancher le proposeur du jeton dans POST /trades. Au TP 4, le TradeService dépend de UserService (ou UserRepository) et de ItemService : la dépendance entre fonctionnalités annoncée en séance 1 devient réelle.</p>
-    <p>Le test avec la variable d'environnement montre concrètement la diapo « D'où vient la valeur ? » : même code, comportement différent.</p>
+    <p>Le test avec la variable d'environnement montre concrètement la diapo «&nbsp;D'où vient la valeur&nbsp;?&nbsp;» : même code, comportement différent.</p>
     <p>Bonus pour les groupes en avance : @RestControllerAdvice, puis @Valid. L'annexe 1 (OpenAPI) devient faisable dès cette séance : ouvrir les routes de springdoc dans la SecurityFilterChain et ajouter le bouton Authorize.</p>
   </aside>
 
@@ -1038,7 +1038,7 @@ curl -X POST localhost:8080/auth/token \
         <div class="v">Le client envoie un record dédié ; l'id et le statut restent au serveur.</div>
       </div>
       <div class="card">
-        <div class="k">QUI APPELLE ?</div>
+        <div class="k">QUI APPELLE&nbsp;?</div>
         <div class="v">Le mot de passe une fois, un jeton signé ensuite : 401 sans identité, 403 sans droit.</div>
       </div>
     </div>
@@ -1046,8 +1046,8 @@ curl -X POST localhost:8080/auth/token \
     <div class="pageno">26</div>
   </section>
   <aside class="notes">
-    <p>Checkpoint de fin de séance (5 à 10 min) : bilan collectif appuyé sur cette synthèse. Faire remonter les blocages rencontrés (la diapo des pièges courants sert de grille), et poser la question du TP 2 : on supprime un utilisateur qui possède des objets, que deviennent ses objets ? Pour le TP 5 : faire lever la main aux groupes qui ne l'ont pas terminé, rappeler qu'il est un prérequis de la séance 3.</p>
-    <p>Journal de bord : laisser 5 minutes pour le compléter (ce qui a bloqué, ce que vous feriez autrement ou plus tôt, ce qui a bien marché, ce qui était fluide). Faire citer une ou deux entrées à voix haute : ce qui a bloqué aujourd'hui sert de point de départ au rappel de la prochaine séance.</p>
+    <p>Checkpoint de fin de séance (5 à 10 min) : bilan collectif appuyé sur cette synthèse. Faire remonter les blocages rencontrés (la diapo des pièges courants sert de grille), et poser la question du TP 2 : on supprime un utilisateur qui possède des objets, que deviennent ses objets&nbsp;? Pour le TP 5 : faire lever la main aux groupes qui ne l'ont pas terminé, rappeler qu'il est un prérequis de la séance 3.</p>
+    <p>Journal de bord : laisser 5 minutes pour le compléter (deux lignes par TP : un choix et sa raison, un blocage et ce qui l'a débloqué). Faire citer un choix à voix haute : il sert de point de départ au rappel de la prochaine séance.</p>
     <p>Annonce séance 3 : les données vont enfin survivre au redémarrage de l'application, comptes et mots de passe hachés compris. Les repositories en mémoire seront remplacés sans toucher aux services : c'est la promesse de la séance 1 qui se réalise.</p>
   </aside>
 

@@ -213,18 +213,18 @@
   <section class="slide s-content">
     <div class="bar"></div>
     <div class="tag">RAPPEL · SÉANCES 1 &amp; 2</div>
-    <h3>Où en est-on ?</h3>
+    <h3>Où en est-on&nbsp;?</h3>
     <ul>
       <li><b>Acquis</b> <span>CRUD users et items, POST /trades au statut PROPOSED, règles dans application.properties</span></li>
       <li><b>Le problème</b> <span>on redémarre l'application… et tout a disparu : les données vivent dans une List</span></li>
       <li><b>Il manque</b> <span>la suite du troc : l'accepter, échanger les objets, mettre les deux stocks à jour</span></li>
-      <li><b>Journal de bord</b> <span>notez dans JOURNAL.md, à chaque TP, ce qui bloque, ce qui pourrait être plus efficace, ce qui marche, ce qui est fluide</span></li>
+      <li><b>Journal de bord</b> <span>2 lignes par TP dans JOURNAL.md : un choix et sa raison (ex. refuser ou supprimer en cascade&nbsp;?), un blocage et ce qui l'a débloqué. À la présentation, ce sont vos réponses aux «&nbsp;pourquoi&nbsp;?&nbsp;»</span></li>
       <li class="hl"><b>Fin de séance</b> <span>données en base H2, troc accepté ou refusé, échange exécuté en tout-ou-rien</span></li>
     </ul>
     <div class="pageno">02</div>
   </section>
   <aside class="notes">
-    <p>Journal de bord : demander à un ou deux groupes ce qu'ils ont noté à la séance précédente (un blocage, une chose qu'ils feraient autrement). Rappeler de le compléter à la fin de chaque TP.</p>
+    <p>Journal de bord : demander à un ou deux groupes un choix noté à la séance précédente et sa raison. Insister sur l'intérêt : à la présentation, le jury demandera «&nbsp;pourquoi&nbsp;?&nbsp;», et on se souvient de la solution, pas de la raison. Deux lignes par TP suffisent.</p>
     <p>Rappel de 2 minutes. Démonstration possible : créer un utilisateur, redémarrer, GET /users → liste vide. L'effet est immédiat.</p>
     <p>Rappeler la promesse de la séance 1 : on va remplacer le stockage sans réécrire les services. C'est le moment où l'injection par constructeur paie.</p>
   </aside>
@@ -310,7 +310,7 @@
   </section>
   <aside class="notes">
     <p>Faire le lien explicitement : en séance 1, on comptait les fichiers modifiés pour changer de stockage. Aujourd'hui : on supprime les classes en mémoire, on fait étendre les interfaces, et les services ne bougent (presque) pas.</p>
-    <p>« Presque » : les noms de méthodes des repositories peuvent changer (countByOwner → countByOwnerId). On le verra diapo 10.</p>
+    <p>«&nbsp;Presque&nbsp;» : les noms de méthodes des repositories peuvent changer (countByOwner → countByOwnerId). On le verra diapo 10.</p>
   </aside>
 
   <!-- ============ 06 · POURQUOI JDBC ============ -->
@@ -328,7 +328,7 @@
     <div class="pageno">06</div>
   </section>
   <aside class="notes">
-    <p>JPA/Hibernate est très répandu en entreprise et reste un bon choix. Mais il génère le SQL, suit les objets modifiés et les enregistre « tout seul » en fin de transaction : puissant, mais déroutant pour une première approche.</p>
+    <p>JPA/Hibernate est très répandu en entreprise et reste un bon choix. Mais il génère le SQL, suit les objets modifiés et les enregistre «&nbsp;tout seul&nbsp;» en fin de transaction : puissant, mais déroutant pour une première approche.</p>
     <p>Avec Spring Data JDBC, un objet modifié n'est enregistré que si on appelle save(). Rien ne se passe dans votre dos.</p>
     <p>C'est un exemple de choix technique justifié, exactement ce qu'on attend d'eux dans le projet : une alternative, un critère, une décision.</p>
   </aside>
@@ -387,7 +387,7 @@ spring.h2.console.enabled=true
     <p>H2 est une base écrite en Java, embarquée dans l'application : rien à installer. Le même code tournerait sur PostgreSQL en changeant la dépendance et l'URL (et, idéalement, en passant le mot de passe par variable d'environnement, cf. séance 2).</p>
     <p>spring.sql.init.mode=always : par défaut, Spring Boot n'exécute schema.sql que pour une base en mémoire. Avec une base fichier, il faut le demander.</p>
     <p>Console H2 : depuis Spring Boot 4, elle est dans un module séparé, spring-boot-h2console. Sans lui, /h2-console répond 404. Se connecter avec exactement la même URL JDBC que dans le fichier, option comprise.</p>
-    <p>CASE_INSENSITIVE_IDENTIFIERS=TRUE : Spring Data JDBC met les noms entre guillemets ("users"), donc sensibles à la casse, alors que H2 a rangé le CREATE TABLE users sans guillemets sous le nom USERS. Sans l'option : 500, « Table "users" not found (candidates are: "USERS") ». Option propre à H2 : le code Java, lui, reste compatible PostgreSQL.</p>
+    <p>CASE_INSENSITIVE_IDENTIFIERS=TRUE : Spring Data JDBC met les noms entre guillemets ("users"), donc sensibles à la casse, alors que H2 a rangé le CREATE TABLE users sans guillemets sous le nom USERS. Sans l'option : 500, «&nbsp;Table "users" not found (candidates are: "USERS")&nbsp;». Option propre à H2 : le code Java, lui, reste compatible PostgreSQL.</p>
     <p>Ajouter data/ au .gitignore : la base n'a rien à faire dans git.</p>
   </aside>
 
@@ -451,7 +451,7 @@ spring.h2.console.enabled=true
     <div class="pageno">08</div>
   </section>
   <aside class="notes">
-    <p>Toutes les flèches pointent vers une clé primaire : une clé étrangère dit « cette valeur doit exister là-bas ». Impossible d'enregistrer un objet dont le propriétaire n'existe pas, même avec un bug dans le code.</p>
+    <p>Toutes les flèches pointent vers une clé primaire : une clé étrangère dit «&nbsp;cette valeur doit exister là-bas&nbsp;». Impossible d'enregistrer un objet dont le propriétaire n'existe pas, même avec un bug dans le code.</p>
     <p>trades référence deux fois users et deux fois items : c'est normal, un troc a deux participants et deux objets.</p>
     <p>CHECK et UNIQUE : on y revient en partie 03, ce sont des filets de sécurité qui serviront pendant la preuve du TP 7.</p>
   </aside>
@@ -557,7 +557,7 @@ spring.h2.console.enabled=true
   </section>
   <aside class="notes">
     <p>Si un groupe constate qu'il doit modifier beaucoup de services, c'est un bon sujet de discussion : leurs services dépendaient sans doute de la classe concrète et non de l'interface.</p>
-    <p>Transition : « Les données sont en base. Maintenant, que se passe-t-il quand un troc modifie plusieurs lignes à la fois ? »</p>
+    <p>Transition : «&nbsp;Les données sont en base. Maintenant, que se passe-t-il quand un troc modifie plusieurs lignes à la fois&nbsp;?&nbsp;»</p>
   </aside>
 
   <!-- ============ 12 · SECTION 02 ============ -->
@@ -616,8 +616,8 @@ spring.h2.console.enabled=true
     <div class="pageno">13</div>
   </section>
   <aside class="notes">
-    <p>Proposer, c'est déjà donner son accord ; accepter, c'est le second accord. L'exécution a lieu au moment de l'acceptation : pas d'état intermédiaire « accepté mais pas encore échangé ».</p>
-    <p>accept et reject : des actions métier modélisées comme des sous-ressources en POST, dans l'esprit de la diapo « Concevoir ses URLs » de la séance 2.</p>
+    <p>Proposer, c'est déjà donner son accord ; accepter, c'est le second accord. L'exécution a lieu au moment de l'acceptation : pas d'état intermédiaire «&nbsp;accepté mais pas encore échangé&nbsp;».</p>
+    <p>accept et reject : des actions métier modélisées comme des sous-ressources en POST, dans l'esprit de la diapo «&nbsp;Concevoir ses URLs&nbsp;» de la séance 2.</p>
     <p>Comme le proposeur depuis le TP 5, l'utilisateur qui accepte est lu dans le jeton (@AuthenticationPrincipal Jwt), jamais dans le corps. Si ce n'est pas le destinataire : 403 Forbidden, décidé par le service. Si le troc n'est plus PROPOSED : 409.</p>
   </aside>
 
@@ -662,10 +662,10 @@ spring.h2.console.enabled=true
     <div class="pageno">14</div>
   </section>
   <aside class="notes">
-    <p>Pourquoi l'étape 3 échoue-t-elle ? Bob avait 5 carottes à la proposition, il en a donné 4 ailleurs entre-temps. Le stock a changé entre la proposition et l'acceptation : il faut revérifier au moment d'exécuter.</p>
+    <p>Pourquoi l'étape 3 échoue-t-elle&nbsp;? Bob avait 5 carottes à la proposition, il en a donné 4 ailleurs entre-temps. Le stock a changé entre la proposition et l'acceptation : il faut revérifier au moment d'exécuter.</p>
     <p>Ici c'est la contrainte CHECK (quantity &gt;= 0) qui refuse l'écriture. Dans un bon code, la vérification est faite avant toute écriture (diapo suivante) ; la contrainte est le filet si le code se trompe.</p>
     <p>Une panne réseau, un crash, un bug dans le crédit produiraient le même état incohérent. La transaction couvre tous ces cas, pas seulement ceux qu'on a prévus.</p>
-    <p>Ordre réel du code de référence : chaque transfert débite puis crédite (l'objet offert, puis l'objet demandé). C'est exactement ce qu'on observe dans la preuve du TP 7 : Alice à 7 tomates, une ligne « tomates » à 3 chez Bob, troc toujours PROPOSED.</p>
+    <p>Ordre réel du code de référence : chaque transfert débite puis crédite (l'objet offert, puis l'objet demandé). C'est exactement ce qu'on observe dans la preuve du TP 7 : Alice à 7 tomates, une ligne «&nbsp;tomates&nbsp;» à 3 chez Bob, troc toujours PROPOSED.</p>
   </aside>
 
   <!-- ============ 15 · @TRANSACTIONAL ============ -->
@@ -692,14 +692,14 @@ spring.h2.console.enabled=true
     <span class="kw">return</span> trades.save(trade);
 }</pre>
     </div>
-    <div class="caption"><b>itemService.transfer</b> : débit de l'objet, crédit de l'autre. Une exception sort de la méthode ? <b>Rien</b> n'est enregistré.</div>
+    <div class="caption"><b>itemService.transfer</b> : débit de l'objet, crédit de l'autre. Une exception sort de la méthode&nbsp;? <b>Rien</b> n'est enregistré.</div>
     <div class="pageno">15</div>
   </section>
   <aside class="notes">
     <p>L'annotation va sur le service : c'est lui qui connaît l'opération métier complète. Ni sur le contrôleur (trop haut), ni sur chaque méthode du repository (trop bas, chaque écriture aurait sa propre transaction).</p>
     <p>checkAcceptable et checkStock lancent des ResponseStatusException : ce sont des RuntimeException, donc elles déclenchent aussi le rollback. Ici, rien n'a encore été écrit, mais la règle reste la même.</p>
     <p>transfer est dans ItemService (il manipule des objets) et appelle items.save directement : ItemService.update refuserait un stock qui tombe à 0. Pas besoin de @Transactional dessus : il rejoint la transaction ouverte par accept.</p>
-    <p>Crédit : chercher la ligne (owner, name) avec findByOwnerIdAndName ; si elle existe on ajoute la quantité, sinon on crée une nouvelle ligne. Question à poser aux groupes : la création d'une ligne doit-elle respecter troc.item.max-per-user ? C'est un choix à justifier.</p>
+    <p>Crédit : chercher la ligne (owner, name) avec findByOwnerIdAndName ; si elle existe on ajoute la quantité, sinon on crée une nouvelle ligne. Question à poser aux groupes : la création d'une ligne doit-elle respecter troc.item.max-per-user&nbsp;? C'est un choix à justifier.</p>
   </aside>
 
   <!-- ============ 16 · LE PROXY ============ -->
@@ -741,7 +741,7 @@ spring.h2.console.enabled=true
     <div class="pageno">16</div>
   </section>
   <aside class="notes">
-    <p>C'est le conteneur IoC qui rend ça possible : comme c'est lui qui crée et injecte les beans, il peut injecter un « emballage » autour de TradeService plutôt que l'objet lui-même.</p>
+    <p>C'est le conteneur IoC qui rend ça possible : comme c'est lui qui crée et injecte les beans, il peut injecter un «&nbsp;emballage&nbsp;» autour de TradeService plutôt que l'objet lui-même.</p>
     <p>Teaser pour la séance 4 : ce mécanisme d'interception, c'est de la programmation orientée aspect. @Transactional est un aspect fourni par Spring ; jeudi prochain, on écrira le nôtre pour journaliser les trocs.</p>
   </aside>
 
@@ -787,7 +787,7 @@ spring.h2.console.enabled=true
   <section class="slide s-content">
     <div class="bar"></div>
     <div class="tag">03 · PIÈGES COURANTS</div>
-    <h3>Ça ne démarre pas : que dit la console ?</h3>
+    <h3>Ça ne démarre pas : que dit la console&nbsp;?</h3>
     <ul>
       <li><b>Table "users" not found</b> <span>;CASE_INSENSITIVE_IDENTIFIERS=TRUE oublié dans l'URL</span></li>
       <li><b>Syntax error … USER</b> <span>mot réservé : table users et @Table("users")</span></li>
@@ -799,7 +799,7 @@ spring.h2.console.enabled=true
     <div class="pageno">19</div>
   </section>
   <aside class="notes">
-    <p>Les messages réels sont plus longs : chercher la dernière ligne « Caused by » de la pile d'exception, c'est presque toujours elle qui dit la vérité.</p>
+    <p>Les messages réels sont plus longs : chercher la dernière ligne «&nbsp;Caused by&nbsp;» de la pile d'exception, c'est presque toujours elle qui dit la vérité.</p>
     <p>Console vide : se connecter à jdbc:h2:mem:testdb (valeur par défaut proposée) crée une base vide différente. L'URL doit être recopiée exactement.</p>
     <p>Schéma modifié qui ne s'applique pas : supprimer le dossier data/ et redémarrer (cf. diapo 09).</p>
   </aside>
@@ -810,16 +810,16 @@ spring.h2.console.enabled=true
     <div class="tag">03 · CONTRAINTES</div>
     <h3>Le code vérifie, la base garantit</h3>
     <ul>
-      <li><b>FOREIGN KEY</b> <span>supprimer un utilisateur qui a des objets est refusé : 409 ou suppression en cascade ?</span></li>
+      <li><b>FOREIGN KEY</b> <span>supprimer un utilisateur qui a des objets est refusé : 409 ou suppression en cascade&nbsp;?</span></li>
       <li><b>CHECK ≥ 0</b> <span>aucun stock négatif, même si le code oublie une vérification</span></li>
-      <li><b>UNIQUE</b> <span>une seule ligne « tomates » par utilisateur : le crédit ajoute à l'existante</span></li>
+      <li><b>UNIQUE</b> <span>une seule ligne «&nbsp;tomates&nbsp;» par utilisateur : le crédit ajoute à l'existante</span></li>
       <li class="hl"><b>À justifier</b> <span>chaque contrainte et chaque index : c'est noté dans le projet</span></li>
     </ul>
     <div class="pageno">20</div>
   </section>
   <aside class="notes">
     <p>FK : DELETE /users/1 alors qu'il possède des objets → la base lève une exception d'intégrité → 500 si on ne fait rien. Aux groupes de choisir : vérifier et renvoyer 409, ou supprimer d'abord ses objets. Les deux se défendent.</p>
-    <p>« Chaque index » : une contrainte garantit, un index ne garantit rien, il accélère. C'est l'objet des deux diapos suivantes.</p>
+    <p>«&nbsp;Chaque index&nbsp;» : une contrainte garantit, un index ne garantit rien, il accélère. C'est l'objet des deux diapos suivantes.</p>
     <p>À rappeler en lançant le TP 7 : la contrainte CHECK va servir de déclencheur dans l'expérience.</p>
   </aside>
 
@@ -884,7 +884,7 @@ spring.h2.console.enabled=true
   <aside class="notes">
     <p>Une table n'est triée par rien : sans index, la base lit toutes les lignes (table scan). L'index est une structure à part, triée, comme les onglets d'un annuaire : on va vers la bonne lettre, puis la bonne page.</p>
     <p>Lecture du schéma : user73519 vient après user7 (ordre alphabétique, comparaison caractère par caractère) → branche de droite ; avant user8 → première feuille. Les feuilles contiennent toutes les clés, triées, et pour chacune l'emplacement de la ligne.</p>
-    <p>B-tree n'est pas un arbre binaire : B pour « balanced ». Un nœud contient des centaines de clés (une page disque), pas deux : 3 ou 4 niveaux suffisent pour des millions de lignes, et l'arbre reste équilibré à chaque insertion. Le schéma n'en montre que deux par nœud. Coût de la recherche : logarithmique, au lieu de linéaire pour le parcours complet.</p>
+    <p>B-tree n'est pas un arbre binaire : B pour «&nbsp;balanced&nbsp;». Un nœud contient des centaines de clés (une page disque), pas deux : 3 ou 4 niveaux suffisent pour des millions de lignes, et l'arbre reste équilibré à chaque insertion. Le schéma n'en montre que deux par nœud. Coût de la recherche : logarithmique, au lieu de linéaire pour le parcours complet.</p>
     <p>Bonus de l'arbre trié : il sert aussi aux recherches par plage (BETWEEN, préfixe LIKE 'user7%') et à ORDER BY, ce qu'une table de hachage ne ferait pas.</p>
     <p>Pourquoi UNIQUE crée un index : à chaque inscription, la base doit vérifier que le username n'existe pas déjà. Sans index, ce serait un parcours complet à chaque INSERT. Même raisonnement pour la clé primaire.</p>
     <p>Mesuré dans H2 avec 100 000 utilisateurs (annexe 2) : environ 4 ms par name (scan), 0,005 ms par username (index). L'écart grandit avec la table ; avec les 5 lignes de Bruno, on ne voit rien, d'où la démonstration en volume de l'annexe.</p>
@@ -911,7 +911,7 @@ spring.h2.console.enabled=true
     <div class="pageno">22</div>
   </section>
   <aside class="notes">
-    <p>Index composite = annuaire trié par nom puis par prénom : utile pour chercher « Dupont Marie » ou tous les « Dupont », inutile pour tous les « Marie ». D'où l'ordre (proposer_id, status).</p>
+    <p>Index composite = annuaire trié par nom puis par prénom : utile pour chercher «&nbsp;Dupont Marie&nbsp;» ou tous les «&nbsp;Dupont&nbsp;», inutile pour tous les «&nbsp;Marie&nbsp;». D'où l'ordre (proposer_id, status).</p>
     <p>Le commentaire au-dessus de l'index fait partie de la règle : pour chaque index, savoir dire quelle requête il sert. C'est ce qui est attendu dans le projet (critères de notation : PK, FK, index justifiés).</p>
     <p>Tout cela est dans l'annexe 2, bonus du TP 7 : démonstration en volume dans la console H2 (500 000 trocs générés en SQL), puis l'index dans schema.sql. Son bonus montre un OR (findByProposerIdOrRecipientId) qui fait un parcours complet malgré les deux index des FK.</p>
   </aside>
@@ -928,10 +928,10 @@ spring.h2.console.enabled=true
       </div>
       <div class="card">
         <div class="k">TP 7 · TRANSACTIONS</div>
-        <div class="v"><b>POST /trades/{id}/accept</b> et <b>/reject</b> : l'échange des stocks dans une seule méthode @Transactional.<br><br>La preuve : sans @Transactional, stock de Bob à 1, accept. Que reste-t-il à Alice ? Puis avec.</div>
+        <div class="v"><b>POST /trades/{id}/accept</b> et <b>/reject</b> : l'échange des stocks dans une seule méthode @Transactional.<br><br>La preuve : sans @Transactional, stock de Bob à 1, accept. Que reste-t-il à Alice&nbsp;? Puis avec.</div>
       </div>
     </div>
-    <div class="memo"><b>EXPÉRIMENTATION</b>Facultative dans chaque TP : ses questions d'entrée disent si vous pouvez la sauter.<br><b>EN AVANCE ?</b>Bonus (data.sql, concurrence), annexe 2 (index), puis TP 8 (AOP). <b>FIN</b>Checkpoint et journal de bord.</div>
+    <div class="memo"><b>EXPÉRIMENTATION</b>Facultative dans chaque TP : ses questions d'entrée disent si vous pouvez la sauter.<br><b>EN AVANCE&nbsp;?</b>Bonus (data.sql, concurrence), annexe 2 (index), puis TP 8 (AOP). <b>FIN</b>Checkpoint et journal de bord.</div>
     <div class="pageno">23</div>
   </section>
   <aside class="notes">
@@ -941,7 +941,7 @@ spring.h2.console.enabled=true
     <p>Répartition possible dans un groupe de 4 : une personne sur le schéma SQL, les autres sur une fonctionnalité chacune. Le schéma doit être fini en premier.</p>
     <p>Les requêtes Bruno de la séance 2 servent de non-régression : tout doit répondre pareil qu'avant, connexion comprise (le jeton reste valable après un redémarrage, mais le compte doit maintenant exister en base).</p>
     <p>Sécurité : findByUsername devient une requête dérivée (Optional&lt;User&gt;), sans code. Pour /h2-console : l'ouvrir dans la SecurityFilterChain (/h2-console/**) et autoriser les cadres avec headers(h -&gt; h.frameOptions(f -&gt; f.sameOrigin())), sinon page blanche.</p>
-    <p>TP 7 : expérience détaillée dans le support : retirer temporairement @Transactional et la vérification du stock du destinataire, passer les carottes de Bob à 1 (requête Bruno « Réduire le stock de Bob »), accepter → 500 (contrainte CHECK). Dans /h2-console, le stock d'Alice a baissé. Remettre @Transactional, recommencer : même 500, mais stock d'Alice intact. Remettre enfin la vérification : 409 propre.</p>
+    <p>TP 7 : expérience détaillée dans le support : retirer temporairement @Transactional et la vérification du stock du destinataire, passer les carottes de Bob à 1 (requête Bruno «&nbsp;Réduire le stock de Bob&nbsp;»), accepter → 500 (contrainte CHECK). Dans /h2-console, le stock d'Alice a baissé. Remettre @Transactional, recommencer : même 500, mais stock d'Alice intact. Remettre enfin la vérification : 409 propre.</p>
     <p>À noter dans le rapport du projet : c'est une preuve concrète, reproductible, du rôle de la transaction.</p>
     <p>Bonus concurrence : deux acceptations en parallèle peuvent toutes deux passer la vérification de stock. Pistes : UPDATE conditionnel (… SET quantity = quantity - :qty WHERE id = :id AND quantity &gt;= :qty, avec @Modifying et @Query, en testant le nombre de lignes modifiées), ou verrouillage optimiste avec @Version.</p>
   </aside>
@@ -974,8 +974,8 @@ spring.h2.console.enabled=true
     <div class="pageno">24</div>
   </section>
   <aside class="notes">
-    <p>Checkpoint de fin de séance (5 à 10 min) : bilan collectif appuyé sur cette synthèse. Faire remonter les blocages rencontrés (la diapo des pièges courants sert de grille), et poser la question de la preuve du TP 7 : sans @Transactional, que restait-il à Alice ? Faire lever la main aux groupes dont accept ne fonctionne pas : à terminer avant la séance 4 si possible (l'aspect du TP 8 peut s'écrire sans).</p>
-    <p>Journal de bord : laisser 5 minutes pour le compléter (ce qui a bloqué, ce que vous feriez autrement ou plus tôt, ce qui a bien marché, ce qui était fluide). Faire citer une ou deux entrées à voix haute : ce qui a bloqué aujourd'hui sert de point de départ au rappel de la prochaine séance.</p>
+    <p>Checkpoint de fin de séance (5 à 10 min) : bilan collectif appuyé sur cette synthèse. Faire remonter les blocages rencontrés (la diapo des pièges courants sert de grille), et poser la question de la preuve du TP 7 : sans @Transactional, que restait-il à Alice&nbsp;? Faire lever la main aux groupes dont accept ne fonctionne pas : à terminer avant la séance 4 si possible (l'aspect du TP 8 peut s'écrire sans).</p>
+    <p>Journal de bord : laisser 5 minutes pour le compléter (deux lignes par TP : un choix et sa raison, un blocage et ce qui l'a débloqué). Faire citer un choix à voix haute : il sert de point de départ au rappel de la prochaine séance.</p>
     <p>Annonce séance 4 : le proxy vu aujourd'hui, on va en écrire un nous-mêmes (AOP). Et on testera TradeService avec un faux repository, grâce à l'injection par constructeur de la séance 1. Prévenir que la séance 4 est dense : arriver avec un projet qui tourne.</p>
   </aside>
 

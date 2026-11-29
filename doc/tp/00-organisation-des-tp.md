@@ -109,14 +109,20 @@ Les TP 6 et 7 se suivent strictement : c'est la séance où le groupe travaille 
 
 ## Le journal de bord : notez vos observations à chaque TP
 
-Tenez un **journal de bord** de groupe : un fichier `JOURNAL.md` à la racine du dépôt, commité avec le reste. À la fin de chaque TP, prenez cinq minutes pour y noter, en quelques lignes :
+Tenez un **journal de bord** de groupe : un fichier `JOURNAL.md` à la racine du dépôt, commité avec le reste. À la fin de chaque TP, notez-y **deux lignes** :
 
-- **ce qui a posé problème** : une erreur incompréhensible, une notion floue, une étape qui vous a bloqués longtemps ;
-- **ce qui aurait pu être fait plus efficacement** : avec le recul, qu'auriez-vous fait autrement, ou plus tôt ?
-- **ce qui a bien fonctionné** : une organisation du groupe, un outil, une méthode de débogage ;
-- **ce qui était fluide ou intuitif** : ce qui s'est mis en place sans effort.
+- **un choix et sa raison** : les TP posent des questions sans réponse unique (refuser ou supprimer en cascade ? quel code d'erreur vérifier en premier ?) ;
+- **un blocage et ce qui l'a débloqué** : une erreur incompréhensible, une notion floue, et la piste qui a marché.
 
-Notez-le **sur le moment** : trois séances plus tard, on ne se souvient plus que de la solution, pas du chemin.
+Exemple d'entrée :
+
+```markdown
+## TP 5
+- Choix : sur DELETE /users/{id}, on vérifie « c'est le vôtre » (403) avant « le compte existe » (404) : un 404 dirait à un inconnu quels comptes existent.
+- Blocage : 401 sur toutes les routes, même /users en POST. Débloqué en relisant l'ordre des règles dans SecurityFilterChain.
+```
+
+Pourquoi : à la présentation, on vous demandera **pourquoi** vous avez fait tel choix. Trois séances plus tard, on se souvient de la solution, plus de la raison ni du chemin. Notez-le donc **sur le moment**.
 
 Certaines questions ne prennent leur sens qu'avec le recul. Exemple : **qu'a coûté l'arrivée de la sécurité dans le code existant, et qu'a-t-elle facilité ensuite ?** Au TP 5, il faut retoucher des routes et des corps de requête écrits aux TP 2 et 4 ; aux TP 7 et 9, l'identité est déjà là quand on en a besoin. Aurait-il fallu la mettre en place plus tôt, ou plus tard ? Il n'y a pas de bonne réponse unique : ce qui compte, c'est l'argument.
 
