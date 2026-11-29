@@ -198,15 +198,15 @@
       <div class="sub">Authentifier les utilisateurs de l'API de troc par jeton : le mot de passe ne circule qu'une seule fois.</div>
     </div>
     <div class="meta">
-      <div>PRÉREQUIS <span>séances 1 à 3</span></div>
+      <div>PRÉREQUIS <span>TP 1 à 4</span></div>
       <div>VERSIONS <span>Boot 4.1 · Security 7.1</span></div>
-      <div>À JOUR <span>octobre 2026</span></div>
+      <div>À JOUR <span>novembre 2026</span></div>
     </div>
     <div class="pageno">01</div>
   </section>
   <aside class="notes">
-    <p>Support annexe, hors séance : le cours du TP 5 (doc/tp/05-tp5-securite-authentification.md), à lire en autonomie. La partie 03 suit les étapes de la mise en place du TP.</p>
-    <p>Quatre parties : pourquoi sécuriser, comment fonctionne une authentification par jeton, l'ajout concret à l'API de troc, puis rôles, tests et choix techniques.</p>
+    <p>Support annexe, hors séance : la lecture approfondie du TP 5 (doc/tp/05-tp5-securite-authentification.md), à lire en autonomie. La partie « Qui appelle l'API ? » du deck de la séance 2 en est la version condensée. La partie 03 suit les étapes de la mise en place du TP.</p>
+    <p>Quatre parties : pourquoi sécuriser, comment fonctionne une authentification par jeton, l'ajout concret à l'API de troc (données encore en mémoire), puis rôles, choix techniques et suite du cours.</p>
   </aside>
 
   <!-- ============ 02 · SOMMAIRE ============ -->
@@ -218,7 +218,7 @@
       <li><b>01 · Pourquoi sécuriser l'API ?</b> <span>le client se déclare lui-même, 401 et 403</span></li>
       <li><b>02 · Comment ça fonctionne</b> <span>connexion puis jeton, anatomie d'un JWT, le starter seul</span></li>
       <li><b>03 · Ajouter l'authentification au troc</b> <span>comptes, mots de passe, jetons, contrôleurs</span></li>
-      <li><b>04 · Aller plus loin</b> <span>rôles, tests, pourquoi un jeton, pièges</span></li>
+      <li><b>04 · Aller plus loin</b> <span>rôles, la suite du cours, pourquoi un jeton, pièges</span></li>
       <li class="hl"><b>Puis · TP 5</b> <span>expérimentation facultative, mise en place obligatoire</span></li>
     </ul>
     <div class="pageno">02</div>
@@ -241,7 +241,7 @@
     <div class="pageno">03</div>
   </section>
   <aside class="notes">
-    <p>Rappel des séances 2 et 3 : proposerId et userId sont envoyés dans le corps de la requête, « faute d'authentification ». C'était annoncé comme une dette : cette annexe la rembourse.</p>
+    <p>Rappel du TP 4 : proposerId est envoyé dans le corps de POST /trades, « faute d'authentification ». Et depuis le TP 2, n'importe qui peut modifier ou supprimer n'importe quel compte. C'était annoncé comme provisoire : le TP 5 le corrige.</p>
   </aside>
 
   <!-- ============ 04 · LE PROBLÈME ============ -->
@@ -254,15 +254,14 @@
         <div class="label before">SANS SÉCURITÉ · LE CLIENT SE DÉCLARE</div>
         <div class="win">
           <div class="winbar">terminal</div>
-<pre><span class="cm"># Alice (id 1) propose un troc à Bob (id 2)</span>
+<pre><span class="cm"># Mallory (id 3) propose un troc… au nom de Bob</span>
 curl -X POST localhost:8080/trades \
-  -d '{"proposerId": 1, ...}'
+<span class="bad">  -d '{"proposerId": 2, ...}'</span>
+<span class="cm"># 201 Created : Bob n'en a jamais rien su</span>
 
-<span class="cm"># Mallory se fait passer pour Bob</span>
-curl -X POST localhost:8080/trades/7/accept \
-<span class="bad">  -d '{"userId": 2}'</span>
-<span class="cm"># 200 OK : les stocks de Bob ont changé</span>
-
+<span class="cm"># puis supprime le compte de Bob</span>
+<span class="bad">curl -X DELETE localhost:8080/users/2</span>
+<span class="cm"># 204 No Content</span>
 </pre>
         </div>
       </div>
@@ -275,10 +274,11 @@ curl -X POST localhost:8080/auth/token \
   -d '{"username": "bob", ...}'
 <span class="cm"># {"token": "eyJhbGciOi…"}</span>
 
-<span class="cm"># 2. puis présente son jeton</span>
+<span class="cm"># 2. puis présente son jeton, sans proposerId</span>
 <span class="good">curl -H "Authorization: Bearer eyJ…" \</span>
-  -X POST localhost:8080/trades/7/accept
-<span class="cm"># Mallory, sans jeton : 401</span></pre>
+  -X POST localhost:8080/trades -d '{...}'
+<span class="cm"># Mallory, sans jeton : 401 ; avec le sien</span>
+<span class="cm"># sur /users/2 : 403</span></pre>
         </div>
       </div>
     </div>
@@ -286,7 +286,7 @@ curl -X POST localhost:8080/auth/token \
     <div class="pageno">04</div>
   </section>
   <aside class="notes">
-    <p>Le 403 « tu n'es pas le destinataire » de la séance 3 existe déjà, mais il ne protège rien : il suffit de mentir sur userId. La règle métier est bonne, c'est l'information d'entrée qui n'est pas fiable.</p>
+    <p>C'est l'étape 1 de l'expérimentation du TP 5. La règle du TP 4 « l'objet offert appartient au proposeur » existe déjà, mais elle ne protège rien : il suffit de mentir sur proposerId. La règle métier est bonne, c'est l'information d'entrée qui n'est pas fiable.</p>
     <p>Mallory est le prénom traditionnel de l'attaquant dans les exemples de sécurité (Alice et Bob communiquent, Mallory s'interpose).</p>
     <p>Les en-têtes Content-Type sont omis ici pour la lisibilité ; le scénario complet est diapo 21.</p>
   </aside>
@@ -391,9 +391,9 @@ curl -X POST localhost:8080/auth/token \
       <line class="ln ln-bad" x1="469" y1="256" x2="469" y2="272" marker-end="url(#arr-bad)"/>
       <rect class="box-bad" x="420" y="274" width="98" height="28" rx="4"/>
       <text class="t tb tbad" x="469" y="293" text-anchor="middle">403</text>
-      <text class="t tm" x="800" y="293" text-anchor="end">ni base, ni BCrypt : une signature à vérifier</text>
+      <text class="t tm" x="800" y="293" text-anchor="end">ni compte, ni BCrypt : une signature à vérifier</text>
     </svg>
-    <div class="caption">La base et BCrypt ne servent <b>qu'au login</b>. Ensuite, le serveur vérifie une signature : c'est rapide et il ne garde rien en mémoire.</div>
+    <div class="caption">Le repository et BCrypt ne servent <b>qu'au login</b>. Ensuite, le serveur vérifie une signature : c'est rapide et il ne garde rien en mémoire.</div>
     <div class="pageno">07</div>
   </section>
   <aside class="notes">
@@ -452,6 +452,7 @@ curl -X POST localhost:8080/auth/token \
     <p>Ce jeton est réel : signé avec la clé de dev du support (diapo 16). Le coller dans un décodeur JWT en ligne permet de vérifier son contenu et sa signature. Bonne démonstration en direct.</p>
     <p>Pourquoi Mallory ne peut pas fabriquer un jeton « sub: 2 » : la signature est calculée avec une clé secrète que seul le serveur connaît. Elle peut changer le contenu, mais pas recalculer une signature valide.</p>
     <p>Conséquence : ne jamais mettre dans un jeton une information qui ne doit pas être lue (mot de passe, données personnelles). Le jeton est une carte d'identité, pas un coffre-fort.</p>
+    <p>Le claim roles n'est pas dans la mise en place du TP 5 : il sert au bonus 1 (un administrateur, diapo 23). Le jeton est le même que celui de l'étape 4 de l'expérimentation.</p>
     <p>iat (issued at) et exp (expiration) sont des secondes depuis le 1er janvier 1970. Ici, émis le 22 octobre 2026 à 12h, valable une heure.</p>
   </aside>
 
@@ -470,7 +471,7 @@ curl -X POST localhost:8080/auth/token \
     <div class="pageno">09</div>
   </section>
   <aside class="notes">
-    <p>« Secure by default » : tout est fermé, on ouvre ensuite explicitement. Expérience utile en premier : ajouter la dépendance seule, relancer, et constater que les requêtes de test des séances précédentes répondent toutes 401.</p>
+    <p>« Secure by default » : tout est fermé, on ouvre ensuite explicitement. Expérience utile en premier : ajouter la dépendance seule, relancer, et constater que les requêtes Bruno des TP précédents répondent toutes 401 (étape 2 de l'expérimentation du TP 5).</p>
     <p>Dans la console au démarrage : « Using generated security password: … ». Ce compte de démonstration disparaît dès qu'on déclare notre propre UserDetailsService.</p>
     <p>Dès qu'on déclare un bean SecurityFilterChain (diapo 19), l'auto-configuration de Boot se retire : formulaire de login et HTTP Basic ne sont plus actifs, sauf si on les demande.</p>
   </aside>
@@ -484,13 +485,13 @@ curl -X POST localhost:8080/auth/token \
       <div class="list">
         <div>Les comptes et les mots de passe</div>
         <div>Émettre et vérifier des jetons</div>
-        <div>Les contrôleurs sans proposerId</div>
+        <div>L'identité lue dans le jeton</div>
       </div>
     </div>
     <div class="pageno">10</div>
   </section>
   <aside class="notes">
-    <p>Partie à suivre dans l'ordre, sur le projet tel qu'il est à la fin de la séance 3 (ou 4). Compter environ 2h pour un groupe.</p>
+    <p>Partie à suivre dans l'ordre, sur le projet tel qu'il est à la fin du TP 4 : données en mémoire, pas encore de base. Compter environ 2h pour un groupe.</p>
   </aside>
 
   <!-- ============ 11 · LES ÉTAPES ============ -->
@@ -500,17 +501,17 @@ curl -X POST localhost:8080/auth/token \
     <h3>Six étapes, dans cet ordre</h3>
     <ul>
       <li><b>1 · pom.xml</b> <span>starters security et security-oauth2-resource-server</span></li>
-      <li><b>2 · Les comptes</b> <span>colonnes dans users, UserDetailsService</span></li>
+      <li><b>2 · Les comptes</b> <span>username et passwordHash dans User, UserDetailsService</span></li>
       <li><b>3 · Les mots de passe</b> <span>BCrypt, AuthenticationManager, inscription</span></li>
       <li><b>4 · Les clés</b> <span>un secret externalisé, JwtEncoder et JwtDecoder</span></li>
       <li><b>5 · POST /auth/token</b> <span>le mot de passe échangé contre un jeton</span></li>
-      <li class="hl"><b>6 · SecurityConfig</b> <span>Bearer exigé ; proposerId et userId disparaissent</span></li>
+      <li class="hl"><b>6 · SecurityConfig</b> <span>Bearer exigé ; proposerId disparaît, 403 sur le compte d'un autre</span></li>
     </ul>
     <div class="pageno">11</div>
   </section>
   <aside class="notes">
-    <p>Dépendances : spring-boot-starter-security et spring-boot-starter-security-oauth2-resource-server ; en test, spring-boot-starter-security-test. Avec Boot 4, les starters liés à la sécurité portent le préfixe security- ; les tutos Boot 3 écrivent spring-boot-starter-oauth2-resource-server.</p>
-    <p>Répartition possible dans un groupe de 4 : schéma, entité et UserDetailsService (2) ; mots de passe et inscription (3) ; clés, TokenService et AuthController (4, 5) ; SecurityConfig, contrôleurs et requêtes de test (6).</p>
+    <p>Dépendances : spring-boot-starter-security et spring-boot-starter-security-oauth2-resource-server. Avec Boot 4, les starters liés à la sécurité portent le préfixe security- ; les tutos Boot 3 écrivent spring-boot-starter-oauth2-resource-server.</p>
+    <p>Répartition possible dans un groupe de 4, celle du TP 5 : comptes et inscription (2, 3) ; clé, jetons et POST /auth/token (4, 5) ; règles d'accès, puis POST /trades (6) ; PUT et DELETE /users/{id} sur son compte, puis Bruno et les vérifications. Les deux premières personnes s'accordent d'abord sur l'entité User et le UserDetailsService.</p>
     <p>Un package security/ à côté de user/, item/, trade/ : la sécurité est une fonctionnalité transverse, elle n'appartient à aucune des trois.</p>
   </aside>
 
@@ -518,63 +519,65 @@ curl -X POST localhost:8080/auth/token \
   <section class="slide s-code compare">
     <div class="bar"></div>
     <div class="tag">03 · ÉTAPE 2</div>
-    <h3>Un compte = un identifiant, un haché, un rôle</h3>
+    <h3>Un compte = un identifiant et un haché</h3>
     <div class="cols">
       <div class="col">
-        <div class="label">LE SCHÉMA · TROIS COLONNES DE PLUS</div>
+        <div class="label">L'ENTITÉ · DEUX CHAMPS DE PLUS</div>
         <div class="win">
-          <div class="winbar">src/main/resources/schema.sql</div>
-<pre><span class="kw">CREATE TABLE IF NOT EXISTS</span> users (
-  id   <span class="kw">BIGINT GENERATED BY DEFAULT</span>
-       <span class="kw">AS IDENTITY PRIMARY KEY</span>,
-  name <span class="kw">VARCHAR</span>(100) <span class="kw">NOT NULL</span>,
-<span class="good">  username      <span class="kw">VARCHAR</span>(50)  <span class="kw">NOT NULL</span></span>
-<span class="good">                <span class="kw">UNIQUE</span>,</span>
-<span class="good">  password_hash <span class="kw">VARCHAR</span>(100) <span class="kw">NOT NULL</span>,</span>
-<span class="good">  role <span class="kw">VARCHAR</span>(20) <span class="kw">NOT NULL</span></span>
-<span class="good">       <span class="kw">DEFAULT</span> 'USER'</span>
-);</pre>
+          <div class="winbar">user/User.java</div>
+<pre><span class="kw">public class</span> User {
+    <span class="kw">private</span> Long id;
+    <span class="kw">private</span> String name;     <span class="cm">// « Alice Martin »</span>
+<span class="good">    <span class="kw">private</span> String username; <span class="cm">// « alice », unique</span></span>
+<span class="good">    <span class="kw">private</span> String passwordHash;</span>
+                <span class="cm">// le haché, jamais le mot de passe</span>
+
+    <span class="cm">// getters, setters</span>
+}
+
+
+
+</pre>
         </div>
       </div>
       <div class="col">
-        <div class="label">L'ENTITÉ · ET UNE REQUÊTE DÉRIVÉE</div>
+        <div class="label">LE REPOSITORY · RETROUVER UN COMPTE</div>
         <div class="win">
-          <div class="winbar">user/User.java · user/UserRepository.java</div>
-<pre><span class="an">@Table</span>(<span class="kw">"users"</span>)
-<span class="kw">public class</span> User {
-    <span class="an">@Id</span> <span class="kw">private</span> Long id;
-    <span class="kw">private</span> String name;
-    <span class="kw">private</span> String username;
-    <span class="kw">private</span> String passwordHash; <span class="cm">// password_hash</span>
-    <span class="kw">private</span> String role;         <span class="cm">// USER, ADMIN</span>
-}
+          <div class="winbar">UserRepository · InMemoryUserRepository</div>
+<pre><span class="cm">// dans l'interface</span>
+<span class="good">Optional&lt;User&gt; findByUsername(String username);</span>
 
-<span class="kw">public interface</span> UserRepository
-    <span class="kw">extends</span> ListCrudRepository&lt;User, Long&gt; {
-<span class="good">  Optional&lt;User&gt; findByUsername(String u);</span>
+<span class="cm">// dans l'implémentation en mémoire</span>
+<span class="an">@Override</span>
+<span class="kw">public</span> Optional&lt;User&gt; findByUsername(
+        String username) {
+    <span class="kw">return</span> users.values().stream()
+        .filter(u -&gt; u.getUsername()
+                      .equals(username))
+        .findFirst();   <span class="cm">// vide si personne</span>
 }</pre>
         </div>
       </div>
     </div>
-    <div class="caption"><b>UNIQUE</b> : deux comptes ne peuvent pas partager un identifiant, et l'index créé avec accélère chaque login.</div>
+    <div class="caption"><b>Optional</b> : « peut-être un compte ». Le nom <b>findByUsername</b> resservira tel quel au TP 6, quand les comptes passeront en base.</div>
     <div class="pageno">12</div>
   </section>
   <aside class="notes">
-    <p>name reste le nom affiché (« Alice Martin »), username est l'identifiant de connexion (« alice »). On pourrait fusionner les deux ; les séparer évite de casser les données existantes.</p>
-    <p>Rappel séance 3 : à cause de IF NOT EXISTS, modifier le CREATE ne change pas une table existante. Supprimer le dossier data/ et redémarrer.</p>
-    <p>Critère de notation « concepts SQL, index » : la contrainte UNIQUE crée un index, et findByUsername est appelé à chaque login. C'est un index qui se justifie très bien à l'oral.</p>
-    <p>VARCHAR(100) pour le haché : un haché BCrypt fait 60 caractères, plus le préfixe {bcrypt} (8). On garde de la marge si l'algorithme change.</p>
+    <p>name reste le nom affiché (« Alice Martin »), username est l'identifiant de connexion (« alice »). On pourrait fusionner les deux ; les séparer laisse l'utilisateur changer son nom affiché sans changer son identifiant.</p>
+    <p>Données en mémoire, comme le reste depuis le TP 2 : les comptes disparaissent au redémarrage. Il faut se réinscrire, puis se reconnecter.</p>
+    <p>Unicité : en mémoire, rien ne la garantit à part la vérification faite à l'inscription (409, diapo 15). Au TP 6, une contrainte UNIQUE sur la colonne username la garantira, et l'index créé avec accélérera chaque login : un bon sujet pour le critère « concepts SQL, index ».</p>
+    <p>Comme deleteById au TP 2 : la méthode va dans l'interface et dans toutes ses implémentations. Au TP 6, l'interface étend ListCrudRepository, l'implémentation en mémoire disparaît, et findByUsername devient une requête dérivée : Spring Data écrit le SELECT à partir du nom de la méthode. Le reste du code n'a pas à changer.</p>
   </aside>
 
   <!-- ============ 13 · USERDETAILSSERVICE ============ -->
   <section class="slide s-code dense">
     <div class="bar"></div>
     <div class="tag">03 · ÉTAPE 2</div>
-    <h3>UserDetailsService : le pont entre Spring et votre table</h3>
+    <h3>UserDetailsService : le pont entre Spring et vos comptes</h3>
     <div class="win">
-      <div class="winbar">src/main/java/fr/cours/troc/security/TrocUserDetailsService.java</div>
+      <div class="winbar">src/main/java/fr/cours/troc/security/AccountDetailsService.java</div>
 <pre style="font-size:12px;line-height:1.5;padding:14px 22px"><span class="an">@Service</span>
-<span class="kw">public class</span> TrocUserDetailsService <span class="kw">implements</span> UserDetailsService {
+<span class="kw">public class</span> AccountDetailsService <span class="kw">implements</span> UserDetailsService {
 
     <span class="kw">private final</span> UserRepository users;   <span class="cm">// injecté par le constructeur</span>
 
@@ -585,7 +588,7 @@ curl -X POST localhost:8080/auth/token \
         <span class="kw">return</span> org.springframework.security.core.userdetails.User
             .withUsername(user.getUsername())
             .password(user.getPasswordHash())   <span class="cm">// le haché, jamais le mot de passe</span>
-            .roles(user.getRole())
+            .roles(<span class="kw">"USER"</span>)                     <span class="cm">// tous des utilisateurs ordinaires</span>
             .build();
     }
 }</pre>
@@ -595,7 +598,8 @@ curl -X POST localhost:8080/auth/token \
   </section>
   <aside class="notes">
     <p>Encore l'IoC de la séance 1 : on fournit une implémentation d'interface, le framework l'utilise. Le compte « user » généré au démarrage disparaît.</p>
-    <p>Collision de noms : notre entité s'appelle User, et Spring Security a aussi une classe User (un builder de UserDetails). D'où le nom complet.</p>
+    <p>Collision de noms : notre entité s'appelle User, et Spring Security a aussi une classe User (un builder de UserDetails). D'où le nom complet. L'interface n'a qu'une méthode : un @Bean qui renvoie une lambda convient aussi.</p>
+    <p>roles("USER") donne le droit ROLE_USER à tous les comptes. Un champ role dans l'entité n'arrive qu'avec le bonus 1 (diapo 23).</p>
     <p>UsernameNotFoundException et mauvais mot de passe produisent la même erreur (401) : Spring ne dit volontairement pas lequel des deux était faux, pour qu'un attaquant ne puisse pas tester quels identifiants existent.</p>
   </aside>
 
@@ -606,10 +610,10 @@ curl -X POST localhost:8080/auth/token \
     <h3>On ne stocke jamais un mot de passe, seulement son haché</h3>
     <div class="cols">
       <div class="col">
-        <div class="label">EN BASE · CE QU'ON DOIT Y TROUVER</div>
+        <div class="label">DANS LE COMPTE · CE QU'ON DOIT Y TROUVER</div>
         <div class="win">
-          <div class="winbar">SELECT username, password_hash FROM users</div>
-<pre><span class="bad">alice | potager123          <span class="cm">-- jamais</span></span>
+          <div class="winbar">user.getUsername() | user.getPasswordHash()</div>
+<pre><span class="bad">alice | potager123          <span class="cm">// jamais</span></span>
 
 <span class="good">alice | {bcrypt}$2a$10$Xq0S…k7Gm</span>
          │      │   │
@@ -647,11 +651,11 @@ AuthenticationManager authenticationManager(
     <div class="pageno">14</div>
   </section>
   <aside class="notes">
-    <p>Pourquoi : si la base fuit (sauvegarde perdue, injection SQL), les mots de passe ne doivent pas être lisibles. Les gens réutilisent les mêmes partout.</p>
+    <p>Pourquoi : si les données fuient (sauvegarde perdue, faille ; à partir du TP 6, une base volée), les mots de passe ne doivent pas être lisibles. Les gens réutilisent les mêmes partout. Même en mémoire, on prend l'habitude dès maintenant : au TP 6, seul l'endroit où le haché est rangé changera.</p>
     <p>Le sel : une valeur aléatoire mélangée au mot de passe avant hachage, stockée dans le résultat. Deux utilisateurs avec le même mot de passe ont deux hachés différents.</p>
     <p>Le coût : BCrypt est volontairement lent (2^10 = 1024 tours, de l'ordre de 100 ms). Imperceptible pour un login, très pénalisant pour un attaquant qui teste des milliards de combinaisons. C'est aussi pourquoi on ne veut pas le faire tourner à chaque requête : avec un jeton, il ne tourne qu'au login.</p>
     <p>AuthenticationManager : c'est lui qui enchaîne UserDetailsService puis PasswordEncoder. On le déclare explicitement pour pouvoir l'appeler depuis AuthController (diapo 18). Spring Security 7 exige le UserDetailsService dans le constructeur de DaoAuthenticationProvider.</p>
-    <p>Le préfixe {bcrypt} : le « delegating » encoder sait lire plusieurs algorithmes, et un changement d'algorithme futur reste compatible avec les anciens hachés. Erreur classique : insérer en base un haché sans préfixe → « There is no PasswordEncoder mapped for the id null ».</p>
+    <p>Le préfixe {bcrypt} : le « delegating » encoder sait lire plusieurs algorithmes, et un changement d'algorithme futur reste compatible avec les anciens hachés. Erreur classique : enregistrer un mot de passe sans passer par encode(), donc sans préfixe → « There is no PasswordEncoder mapped for the id null ».</p>
   </aside>
 
   <!-- ============ 15 · L'INSCRIPTION ============ -->
@@ -661,30 +665,33 @@ AuthenticationManager authenticationManager(
     <h3>POST /users devient l'inscription</h3>
     <div class="win">
       <div class="winbar">user/RegisterRequest.java · user/UserResponse.java · user/UserService.java</div>
-<pre style="font-size:11.5px;line-height:1.45;padding:12px 20px"><span class="kw">public record</span> RegisterRequest(String name, String username, String password) { }
-<span class="good"><span class="kw">public record</span> UserResponse(Long id, String name, String username) { }   <span class="cm">// pas de haché !</span></span>
+<pre style="font-size:11.5px;line-height:1.4;padding:12px 20px"><span class="kw">public record</span> RegisterRequest(String name, String username, String password) { }
+<span class="good"><span class="kw">public record</span> UserResponse(Long id, String name, String username) {   <span class="cm">// pas de haché !</span></span>
+    <span class="kw">static</span> UserResponse from(User u) { <span class="kw">return new</span> UserResponse(u.getId(), u.getName(), u.getUsername()); }
+}
 
 <span class="an">@Service</span>
 <span class="kw">public class</span> UserService {
     <span class="cm">// UserRepository users, PasswordEncoder passwordEncoder : injectés par le constructeur</span>
-
     <span class="kw">public</span> UserResponse register(RegisterRequest request) {
         <span class="kw">if</span> (users.findByUsername(request.username()).isPresent()) {
             <span class="kw">throw new</span> ResponseStatusException(HttpStatus.CONFLICT, <span class="kw">"username déjà pris"</span>);
         }
-<span class="good">        String hash = passwordEncoder.encode(request.password());</span>
-<span class="good">        User saved = users.save(<span class="kw">new</span> User(request.name(), request.username(), hash, <span class="kw">"USER"</span>));</span>
-        <span class="kw">return new</span> UserResponse(saved.getId(), saved.getName(), saved.getUsername());
+        User user = <span class="kw">new</span> User();   <span class="cm">// id null : attribué par le repository</span>
+        user.setName(request.name()); user.setUsername(request.username());
+<span class="good">        user.setPasswordHash(passwordEncoder.encode(request.password()));</span>
+<span class="good">        <span class="kw">return</span> UserResponse.from(users.save(user));</span>
     }
 }</pre>
     </div>
-    <div class="caption">Le client choisit son mot de passe, <b>pas son rôle</b>. Et la réponse JSON ne renvoie <b>jamais le haché</b>.</div>
+    <div class="caption">Le client choisit son mot de passe, <b>rien d'autre</b>. Aucune réponse JSON ne contient <b>le haché</b>.</div>
     <div class="pageno">15</div>
   </section>
   <aside class="notes">
-    <p>Requête ≠ entité, comme en séance 2 : sans UserResponse, GET /users renverrait password_hash de tout le monde en JSON. C'est la fuite la plus fréquente dans les projets étudiants.</p>
-    <p>Le rôle est fixé par le serveur. Si RegisterRequest contenait un champ role, n'importe qui pourrait s'inscrire ADMIN.</p>
-    <p>Le 409 n'est qu'une première vérification : deux inscriptions simultanées du même username passeraient toutes les deux le if. C'est la contrainte UNIQUE qui tranche (DuplicateKeyException). « Le code vérifie, la base garantit », séance 3.</p>
+    <p>Requête ≠ entité, comme au TP 4 : si GET /users ou PUT /users/{id} renvoient encore l'entité User, leur JSON contient le passwordHash de tout le monde. C'est la fuite la plus fréquente dans les projets étudiants. Toutes les routes de User renvoient donc UserResponse.</p>
+    <p>Autre piège : un PUT /users/{id} qui enregistre l'entité reçue dans le corps, sans haché, efface le mot de passe. Le PUT reçoit son propre objet de requête (le nom), et le service modifie le compte existant.</p>
+    <p>Le serveur fixe tout le reste. Avec le bonus 1, si RegisterRequest contenait un champ role, n'importe qui pourrait s'inscrire ADMIN.</p>
+    <p>Le 409 n'est qu'une première vérification : deux inscriptions simultanées du même username passeraient toutes les deux le if. Au TP 6, c'est la contrainte UNIQUE en base qui tranchera : « le code vérifie, la base garantit ».</p>
   </aside>
 
   <!-- ============ 16 · LA CLÉ ============ -->
@@ -694,15 +701,15 @@ AuthenticationManager authenticationManager(
     <h3>Une clé secrète pour signer et vérifier</h3>
     <div class="cols">
       <div class="col">
-        <div class="label">LE SECRET · EXTERNALISÉ (SÉANCE 2)</div>
+        <div class="label">LE SECRET · EXTERNALISÉ (TP 3)</div>
         <div class="win">
-          <div class="winbar">application*.properties · JwtProperties.java</div>
+          <div class="winbar">application.properties · JwtProperties.java</div>
 <pre style="font-size:11.5px;line-height:1.42;padding:12px 14px"><span class="cm"># application.properties</span>
 <span class="good">troc.jwt.secret=${TROC_JWT_SECRET}</span>
 troc.jwt.ttl=1h
 
-<span class="cm"># application-dev.properties</span>
-troc.jwt.secret=dev-secret-de-32-caracteres-min!!
+<span class="cm"># IntelliJ : Run &gt; Edit Configurations…</span>
+<span class="cm"># TROC_JWT_SECRET=dev-secret-de-32-caracteres-min!!</span>
 
 <span class="an">@ConfigurationProperties</span>(<span class="kw">"troc.jwt"</span>)
 <span class="kw">public record</span> JwtProperties(
@@ -714,9 +721,9 @@ troc.jwt.secret=dev-secret-de-32-caracteres-min!!
       <div class="col">
         <div class="label">LES BEANS · ENCODEUR ET DÉCODEUR</div>
         <div class="win">
-          <div class="winbar">security/JwtConfig.java</div>
-<pre style="font-size:11.5px;line-height:1.42;padding:12px 14px"><span class="an">@Configuration</span>
-<span class="kw">public class</span> JwtConfig {
+          <div class="winbar">security/SecurityConfig.java</div>
+<pre style="font-size:11.5px;line-height:1.34;padding:12px 14px"><span class="an">@Configuration</span>
+<span class="kw">public class</span> SecurityConfig {
   <span class="an">@Bean</span>
   SecretKey jwtKey(JwtProperties props) {
     <span class="kw">byte</span>[] k = props.secret().getBytes(UTF_8);
@@ -728,7 +735,8 @@ troc.jwt.secret=dev-secret-de-32-caracteres-min!!
   }
   <span class="an">@Bean</span>
 <span class="good">  JwtDecoder jwtDecoder(SecretKey key) {</span>
-    <span class="kw">return</span> NimbusJwtDecoder.withSecretKey(key).build();
+    <span class="kw">return</span> NimbusJwtDecoder.withSecretKey(key)
+        .macAlgorithm(MacAlgorithm.HS256).build();
   }
 }</pre>
         </div>
@@ -739,8 +747,9 @@ troc.jwt.secret=dev-secret-de-32-caracteres-min!!
   </section>
   <aside class="notes">
     <p>HS256 (HMAC) : la même clé signe et vérifie. Simple, et suffisant quand c'est la même application qui émet et vérifie les jetons. Si plusieurs services devaient vérifier les jetons, on passerait à une paire de clés RSA : clé privée pour signer, clé publique partagée pour vérifier.</p>
-    <p>Taille minimale : 256 bits, soit 32 octets pour HS256. Avec un secret trop court, la signature échoue au premier login (« The secret length must be at least 256 bits »). En production, générer un secret aléatoire : openssl rand -base64 48.</p>
-    <p>Rappel séance 2 : la variable d'environnement TROC_JWT_SECRET l'emporte sur le fichier ; le profil dev fournit un secret de développement pour que l'appli démarre sans configuration. Sans profil dev et sans variable, l'appli ne démarre pas : c'est voulu.</p>
+    <p>Taille minimale : 256 bits, soit 32 octets pour HS256. Avec un secret trop court : « The secret length must be at least 256 bits ». En production, générer un secret aléatoire : openssl rand -base64 48.</p>
+    <p>Rappel TP 3 : ${TROC_JWT_SECRET} lit une variable d'environnement. Sans elle, l'appli ne démarre pas : c'est voulu. La renseigner dans la configuration de lancement d'IntelliJ ; avec le bonus « profils » du TP 3, un application-dev.properties non versionné convient aussi. Sur Render, c'est une variable du service.</p>
+    <p>JwtProperties se lit avec @ConfigurationProperties comme au TP 3 ; Duration comprend directement 1h, 30m. Les beans peuvent aller dans SecurityConfig ou dans une classe @Configuration à part : au choix du groupe.</p>
     <p>Changer le secret invalide tous les jetons en circulation : c'est le seul « bouton de déconnexion générale ».</p>
     <p>Imports : UTF_8 en import statique depuis StandardCharsets ; SecretKeySpec depuis javax.crypto.spec (c'est bien javax, qui fait partie du JDK, pas de Jakarta EE).</p>
   </aside>
@@ -756,18 +765,18 @@ troc.jwt.secret=dev-secret-de-32-caracteres-min!!
 <span class="kw">public class</span> TokenService {
     <span class="cm">// JwtEncoder encoder, JwtProperties props : injectés par le constructeur</span>
 
-    <span class="kw">public</span> String issue(User user) {
+    <span class="kw">public</span> TokenResponse createToken(User user) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
             .issuer(<span class="kw">"troc-api"</span>)
 <span class="good">            .subject(String.valueOf(user.getId()))      <span class="cm">// qui : l'id, signé donc fiable</span></span>
-            .claim(<span class="kw">"username"</span>, user.getUsername())
-            .claim(<span class="kw">"roles"</span>, List.of(user.getRole()))
+            .claim(<span class="kw">"username"</span>, user.getUsername())    <span class="cm">// lisible par tous : jamais de secret</span>
             .issuedAt(now)
 <span class="good">            .expiresAt(now.plus(props.ttl()))           <span class="cm">// 1 h, puis 401</span></span>
             .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
-        <span class="kw">return</span> encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+        String token = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+        <span class="kw">return new</span> TokenResponse(token, props.ttl().toSeconds());
     }
 }</pre>
     </div>
@@ -777,7 +786,8 @@ troc.jwt.secret=dev-secret-de-32-caracteres-min!!
   <aside class="notes">
     <p>sub (subject) contient l'id de l'utilisateur : c'est lui que les contrôleurs liront à la place de proposerId. Comme il est signé, impossible de le remplacer par l'id de Bob.</p>
     <p>Durée de vie courte : un jeton volé reste valable jusqu'à son expiration, on ne peut pas le révoquer. Une heure est un compromis raisonnable pour le projet. Les applications réelles ajoutent un « refresh token » pour en obtenir un nouveau sans redemander le mot de passe : piste de bonus avancée.</p>
-    <p>Le rôle est copié dans le jeton : si un admin change le rôle d'un utilisateur, le changement ne s'applique qu'au prochain login. Encore une conséquence de « le serveur ne garde rien ».</p>
+    <p>Ce qui est copié dans le jeton y reste jusqu'à son expiration. Avec le bonus 1, le rôle y est copié (.claim("roles", …)) : si un compte change de rôle, le changement ne s'applique qu'au prochain login. Encore une conséquence de « le serveur ne garde rien ».</p>
+    <p>expiresIn, en secondes, indique au client quand redemander un jeton : d'où TokenResponse(token, expiresIn), renvoyé tel quel par POST /auth/token.</p>
     <p>JwsHeader explicite : par défaut, l'encodeur s'attend à une signature RSA. Sans cet en-tête, l'encodage échoue avec une clé HMAC.</p>
   </aside>
 
@@ -793,7 +803,7 @@ troc.jwt.secret=dev-secret-de-32-caracteres-min!!
 
 <span class="an">@RestController</span>
 <span class="kw">public class</span> AuthController {
-    <span class="cm">// AuthenticationManager authManager, UserRepository users, TokenService tokens</span>
+    <span class="cm">// AuthenticationManager authManager, UserRepository users, TokenService tokenService</span>
 
     <span class="an">@PostMapping</span>(<span class="kw">"/auth/token"</span>)
     <span class="kw">public</span> TokenResponse token(<span class="an">@RequestBody</span> LoginRequest request) {
@@ -801,10 +811,10 @@ troc.jwt.secret=dev-secret-de-32-caracteres-min!!
 <span class="good">            authManager.authenticate(UsernamePasswordAuthenticationToken</span>
 <span class="good">                .unauthenticated(request.username(), request.password()));</span>
         } <span class="kw">catch</span> (AuthenticationException e) {
-            <span class="kw">throw new</span> ResponseStatusException(HttpStatus.UNAUTHORIZED, <span class="kw">"identifiants invalides"</span>);
+            <span class="kw">throw new</span> ResponseStatusException(HttpStatus.UNAUTHORIZED, <span class="kw">"Identifiant ou mot de passe incorrect"</span>);
         }
-        User user = users.findByUsername(request.username()).orElseThrow();
-        <span class="kw">return new</span> TokenResponse(tokens.issue(user), tokens.ttlSeconds());
+        User user = users.findByUsername(request.username()).orElseThrow(); <span class="cm">// existe : authentifié</span>
+        <span class="kw">return</span> tokenService.createToken(user);
     }
 }</pre>
     </div>
@@ -813,8 +823,8 @@ troc.jwt.secret=dev-secret-de-32-caracteres-min!!
   </section>
   <aside class="notes">
     <p>Login en JSON plutôt qu'en HTTP Basic : c'est ce qu'enverra un front Angular depuis un formulaire, et le mot de passe n'apparaît pas dans un en-tête qui pourrait être journalisé.</p>
-    <p>ttlSeconds() : une petite méthode de TokenService qui renvoie props.ttl().toSeconds(), pour que le client sache quand redemander un jeton.</p>
-    <p>Le message d'erreur reste vague (« identifiants invalides ») : ne jamais dire si c'est l'identifiant ou le mot de passe qui est faux.</p>
+    <p>Le message d'erreur reste le même que le compte existe ou non : ne jamais dire si c'est l'identifiant ou le mot de passe qui est faux, sinon un attaquant peut tester quels identifiants existent.</p>
+    <p>Tant que SecurityFilterChain n'est pas déclarée (diapo 19), cette route est fermée comme les autres : la déclarer tôt, avec au moins POST /users et POST /auth/token ouverts, pour tester l'inscription et la connexion.</p>
     <p>Bonus sécurité : limiter le nombre d'essais par identifiant (compteur d'échecs, blocage temporaire) contre les attaques par force brute.</p>
   </aside>
 
@@ -832,12 +842,11 @@ troc.jwt.secret=dev-secret-de-32-caracteres-min!!
         http
 <span class="good">            .authorizeHttpRequests(auth -&gt; auth</span>
 <span class="good">                .requestMatchers(HttpMethod.POST, <span class="kw">"/users"</span>, <span class="kw">"/auth/token"</span>).permitAll()</span>
-                .requestMatchers(<span class="kw">"/h2-console/**"</span>).permitAll()            <span class="cm">// dev uniquement</span>
+                .requestMatchers(<span class="kw">"/error"</span>).permitAll()                    <span class="cm">// les 404, 409… lisibles</span>
 <span class="good">                .anyRequest().authenticated())</span>
 <span class="good">            .oauth2ResourceServer(rs -&gt; rs.jwt(Customizer.withDefaults())) <span class="cm">// Bearer exigé</span></span>
             .csrf(csrf -&gt; csrf.disable())                                <span class="cm">// pas de cookie</span>
-            .sessionManagement(s -&gt; s.sessionCreationPolicy(STATELESS))
-            .headers(h -&gt; h.frameOptions(f -&gt; f.sameOrigin()));         <span class="cm">// console H2</span>
+            .sessionManagement(s -&gt; s.sessionCreationPolicy(STATELESS));
         <span class="kw">return</span> http.build();
     }
     <span class="cm">// + les beans PasswordEncoder et AuthenticationManager (diapo 14)</span>
@@ -850,7 +859,8 @@ troc.jwt.secret=dev-secret-de-32-caracteres-min!!
     <p>oauth2ResourceServer + jwt : active le filtre qui lit « Authorization: Bearer … » et le JwtDecoder de la diapo 16. Le vocabulaire OAuth2 vient de la norme qui a popularisé ces jetons ; on n'utilise ici qu'une petite partie (« resource server » = une API qui accepte des jetons).</p>
     <p>Pas de httpBasic ni de formLogin : le seul moyen d'être authentifié est un jeton valide. Pas besoin de @EnableWebSecurity avec Spring Boot.</p>
     <p>CSRF : protection contre un site malveillant qui ferait envoyer une requête par le navigateur de la victime, en profitant de son cookie. Le jeton n'est pas un cookie : le navigateur ne l'envoie pas tout seul, la protection n'a pas d'objet. STATELESS : Spring ne crée pas de session HTTP.</p>
-    <p>La console H2 ne doit pas être ouverte en production : idéalement, cette ligne n'existe que dans le profil dev (séance 2). Imports : HttpMethod (org.springframework.http), SessionCreationPolicy.STATELESS en import statique.</p>
+    <p>/error : en cas d'erreur (404, 409…), Spring redirige la requête vers cette route, qui construit le JSON d'erreur. Si elle est protégée, l'erreur devient un 401 au corps vide : un 409 d'inscription se transforme en 401, piège classique.</p>
+    <p>D'autres lignes s'ajouteront : Swagger UI et /v3/api-docs avec l'annexe 1 ; au TP 6, la console H2 (/h2-console/** et frameOptions(sameOrigin()), car elle s'affiche dans des cadres). Imports : HttpMethod (org.springframework.http), SessionCreationPolicy.STATELESS en import statique.</p>
   </aside>
 
   <!-- ============ 20 · LES CONTRÔLEURS ============ -->
@@ -862,7 +872,7 @@ troc.jwt.secret=dev-secret-de-32-caracteres-min!!
       <div class="col">
         <div class="label before">AVANT · LE CLIENT SE DÉCLARE</div>
         <div class="win">
-          <div class="winbar">trade/TradeController.java</div>
+          <div class="winbar">trade/ · user/UserController.java</div>
 <pre style="font-size:11.5px;line-height:1.55;padding:14px 14px"><span class="kw">public record</span> ProposeTradeRequest(
 <span class="bad">    Long proposerId,</span>
     Long offeredItemId, <span class="kw">int</span> offeredQuantity,
@@ -870,40 +880,43 @@ troc.jwt.secret=dev-secret-de-32-caracteres-min!!
     Long requestedItemId, <span class="kw">int</span> requestedQuantity
 ) { }
 
-<span class="an">@PostMapping</span>(<span class="kw">"/{id}/accept"</span>)
-<span class="kw">public</span> Trade accept(<span class="an">@PathVariable</span> Long id,
-<span class="bad">    <span class="an">@RequestBody</span> AcceptRequest body) {</span>
-<span class="bad">  <span class="kw">return</span> tradeService.accept(id, body.userId());</span>
-}</pre>
+<span class="an">@DeleteMapping</span>(<span class="kw">"/{id}"</span>)
+<span class="kw">public</span> ResponseEntity&lt;Void&gt; delete(
+        <span class="an">@PathVariable</span> Long id) {
+<span class="bad">  userService.delete(id);  <span class="cm">// le compte de qui ?</span></span>
+  ...</pre>
         </div>
       </div>
       <div class="col">
         <div class="label">APRÈS · LE JETON SIGNÉ</div>
         <div class="win">
-          <div class="winbar">trade/TradeController.java</div>
-<pre style="font-size:11.5px;line-height:1.55;padding:14px 14px"><span class="kw">public record</span> ProposeTradeRequest(
-    Long offeredItemId, <span class="kw">int</span> offeredQuantity,
-    Long recipientId,
-    Long requestedItemId, <span class="kw">int</span> requestedQuantity
-) { }
-
-<span class="an">@PostMapping</span>(<span class="kw">"/{id}/accept"</span>)
-<span class="kw">public</span> Trade accept(<span class="an">@PathVariable</span> Long id,
+          <div class="winbar">trade/ · user/UserController.java</div>
+<pre style="font-size:11.5px;line-height:1.55;padding:14px 14px"><span class="an">@PostMapping</span>
+<span class="kw">public</span> ResponseEntity&lt;Trade&gt; propose(
+    <span class="an">@RequestBody</span> ProposeTradeRequest request,
 <span class="good">    <span class="an">@AuthenticationPrincipal</span> Jwt jwt) {</span>
-<span class="good">  Long myId = Long.valueOf(jwt.getSubject());</span>
-  <span class="kw">return</span> tradeService.accept(id, myId);
-}</pre>
+<span class="good">  Long me = Long.valueOf(jwt.getSubject());</span>
+  Trade saved = tradeService.propose(me, request);
+  ...
+
+<span class="an">@DeleteMapping</span>(<span class="kw">"/{id}"</span>)
+<span class="kw">public</span> ResponseEntity&lt;Void&gt; delete(<span class="an">@PathVariable</span> Long id,
+<span class="good">    <span class="an">@AuthenticationPrincipal</span> Jwt jwt) {</span>
+<span class="good">  userService.delete(id, Long.valueOf(jwt.getSubject()));</span>
+  ...</pre>
         </div>
       </div>
     </div>
-    <div class="caption"><b>TradeService ne change pas</b> : il reçoit toujours un identifiant. Mais le 403 « pas le destinataire » devient enfin fiable.</div>
+    <div class="caption"><b>Les services changent à peine</b> : ils reçoivent un identifiant, mais il vient du jeton signé. Le service compare les deux : différents, <b>403</b>.</div>
     <div class="pageno">20</div>
   </section>
   <aside class="notes">
     <p>@AuthenticationPrincipal : Spring lit le SecurityContext (diapo 07) et injecte le jeton décodé en paramètre, comme il injecte un @PathVariable. Jwt vient de org.springframework.security.oauth2.jwt.</p>
-    <p>Aucune requête en base pour savoir qui appelle : l'id est dans le jeton, et la signature garantit qu'il n'a pas été modifié.</p>
-    <p>L'architecture en couches paie : seule la couche contrôleur change. Le service et ses tests unitaires (séance 4) restent identiques. La règle métier « seul le destinataire accepte » reste dans le service.</p>
-    <p>Même traitement pour propose (proposerId), reject, et GET /trades?userId= qu'on peut remplacer par GET /trades/mine. Mettre à jour les fichiers de requêtes de test.</p>
+    <p>Aucune recherche dans le repository pour savoir qui appelle : l'id est dans le jeton, et la signature garantit qu'il n'a pas été modifié.</p>
+    <p>L'architecture en couches paie : TradeService.propose reçoit toujours un identifiant de proposeur, seule sa provenance change, dans le contrôleur. ProposeTradeRequest perd son composant proposerId : le compilateur montre où. Les règles du TP 4 (objet offert au proposeur, 400 « troc avec soi-même ») restent dans le service.</p>
+    <p>DELETE et PUT /users/{id} reçoivent deux identifiants : celui du chemin (le compte visé) et celui du jeton (qui le demande). S'ils diffèrent : ResponseStatusException(FORBIDDEN) dans le service, une décision métier comme les autres. Comparer avec Objects.equals, jamais ==.</p>
+    <p>404 ou 403 d'abord ? Un 404 sur DELETE /users/42 dit à Mallory si le compte 42 existe. Le TP 5 demande de choisir et de justifier l'ordre dans un commentaire : ne pas donner la réponse trop tôt.</p>
+    <p>La suite : au TP 7, accept et reject liront eux aussi l'id dans le jeton, sans corps de requête. GET /trades?userId= devient GET /trades/mine avec le bonus 3. Mettre à jour la collection Bruno.</p>
   </aside>
 
   <!-- ============ 21 · TESTER AVEC CURL ============ -->
@@ -924,19 +937,19 @@ curl -X POST localhost:8080/auth/token -H <span class="kw">"Content-Type: applic
 TOKEN=eyJhbGciOiJIUzI1NiJ9.eyJpc3Mi…
 
 <span class="cm"># 3. sans jeton                                                        → 401</span>
-curl -i localhost:8080/items
-<span class="cm"># 4. avec le jeton                                                     → 200 OK</span>
-curl -i -H <span class="kw">"Authorization: Bearer $TOKEN"</span> localhost:8080/items
-<span class="cm"># 5. accepter un troc destiné à Bob                                    → 403</span>
-curl -i -H <span class="kw">"Authorization: Bearer $TOKEN"</span> -X POST localhost:8080/trades/7/accept</pre>
+curl -i localhost:8080/users
+<span class="cm"># 4. avec le jeton : la liste, sans aucun haché                        → 200 OK</span>
+curl -i -H <span class="kw">"Authorization: Bearer $TOKEN"</span> localhost:8080/users
+<span class="cm"># 5. supprimer le compte de Bob (id 2) avec le jeton d'Alice           → 403</span>
+curl -i -H <span class="kw">"Authorization: Bearer $TOKEN"</span> -X DELETE localhost:8080/users/2</pre>
     </div>
     <div class="caption">Une heure plus tard, la requête 4 répond <b>401</b> : le jeton a expiré, il faut repasser par l'étape 2.</div>
     <div class="pageno">21</div>
   </section>
   <aside class="notes">
-    <p>Client HTTP d'IntelliJ (fichiers .http) : après la requête de login, ajouter le gestionnaire « &gt; {% client.global.set("token", response.body.token); %} », puis écrire « Authorization: Bearer {{token}} » dans les requêtes suivantes. Le jeton est récupéré automatiquement.</p>
-    <p>En réponse à un 401, l'en-tête WWW-Authenticate: Bearer donne la raison (jeton absent, invalid_token, expiré) : premier réflexe de débogage.</p>
-    <p>Le 401 et le 403 ne viennent pas du même endroit : le 401 de la chaîne de filtres (diapo 07), le 403 de la requête 5 du service de troc (règle métier). Les deux sont des réponses correctes.</p>
+    <p>Dans Bruno (dossier Authentification) : dans l'onglet Script &gt; Post Response de la requête de connexion, bru.setVar("token", res.body.token). Puis, dans les réglages de la collection, Auth &gt; Bearer Token avec {{token}}, et Inherit dans chaque requête. Une seule connexion suffit pour toute la collection.</p>
+    <p>En réponse à un 401, l'en-tête WWW-Authenticate: Bearer donne la raison (jeton absent, invalid_token, expiré) : premier réflexe de débogage. Après un redémarrage, les comptes ont disparu (données en mémoire) : se réinscrire, puis se reconnecter.</p>
+    <p>Le 401 et le 403 ne viennent pas du même endroit : le 401 de la chaîne de filtres (diapo 07), le 403 de la requête 5 du service des utilisateurs (règle métier). Les deux sont des réponses correctes.</p>
     <p>En production, HTTPS reste indispensable : le mot de passe au login et le jeton ensuite doivent voyager chiffrés.</p>
   </aside>
 
@@ -948,7 +961,7 @@ curl -i -H <span class="kw">"Authorization: Bearer $TOKEN"</span> -X POST localh
       <h2>Aller plus loin</h2>
       <div class="list">
         <div>Rôles et autorisations</div>
-        <div>Tester une API sécurisée</div>
+        <div>La sécurité dans la suite du cours</div>
         <div>Pourquoi un jeton ?</div>
         <div>Les pièges classiques</div>
       </div>
@@ -956,73 +969,57 @@ curl -i -H <span class="kw">"Authorization: Bearer $TOKEN"</span> -X POST localh
     <div class="pageno">22</div>
   </section>
   <aside class="notes">
-    <p>Partie à piocher selon le temps : les tests (diapo 24) sont la suite la plus utile, car ceux de la séance 4 cassent dès qu'on ajoute la sécurité.</p>
+    <p>Partie à piocher selon le temps : les rôles correspondent au bonus 1 du TP 5 ; « pourquoi un jeton » est un bon sujet pour l'oral ; les pièges servent quand ça ne marche pas.</p>
   </aside>
 
   <!-- ============ 23 · RÔLES ============ -->
   <section class="slide s-code dense">
     <div class="bar"></div>
-    <div class="tag">04 · AUTORISATION</div>
+    <div class="tag">04 · AUTORISATION · BONUS 1 DU TP 5</div>
     <h3>Les rôles voyagent dans le jeton</h3>
     <div class="win">
-      <div class="winbar">application.properties · SecurityConfig.java · UserService.java</div>
-<pre style="font-size:12px;line-height:1.5;padding:14px 22px"><span class="cm"># où lire les rôles dans le jeton : claim "roles", préfixe ROLE_ ("ADMIN" → ROLE_ADMIN)</span>
+      <div class="winbar">TokenService.java · application.properties · SecurityConfig.java</div>
+<pre style="font-size:12px;line-height:1.5;padding:14px 22px"><span class="cm">// le rôle du compte copié dans le jeton (champ role ajouté à User, "USER" par défaut)</span>
+<span class="good">.claim(<span class="kw">"roles"</span>, List.of(user.getRole()))</span>
+
+<span class="cm"># où lire les rôles dans le jeton : claim "roles", préfixe ROLE_ ("ADMIN" → ROLE_ADMIN)</span>
 <span class="good">spring.security.oauth2.resourceserver.jwt.authorities-claim-name=roles</span>
 <span class="good">spring.security.oauth2.resourceserver.jwt.authority-prefix=ROLE_</span>
 
-<span class="cm">// règle par URL, dans SecurityConfig</span>
-.requestMatchers(HttpMethod.DELETE, <span class="kw">"/users/**"</span>).hasRole(<span class="kw">"ADMIN"</span>)
-
-<span class="cm">// ou règle par méthode : @EnableMethodSecurity sur SecurityConfig, puis</span>
-<span class="an">@PreAuthorize</span>(<span class="kw">"hasRole('ADMIN')"</span>)
-<span class="kw">public void</span> delete(Long id) { ... }</pre>
+<span class="cm">// une route entièrement réservée : règle par URL, dans SecurityConfig</span>
+.requestMatchers(<span class="kw">"/admin/**"</span>).hasRole(<span class="kw">"ADMIN"</span>)
+<span class="cm">// ou par méthode : @EnableMethodSecurity sur la configuration, puis</span>
+<span class="an">@PreAuthorize</span>(<span class="kw">"hasRole('ADMIN')"</span>)</pre>
     </div>
-    <div class="caption">Un rôle dit qui a le droit <b>en général</b>. « Seul le destinataire accepte ce troc-là » dépend des données : <b>règle métier</b>, dans le service.</div>
+    <div class="caption">Un rôle dit qui a le droit <b>en général</b>. « Son compte, ou un administrateur » dépend des données : <b>règle métier</b>, dans le service.</div>
     <div class="pageno">23</div>
   </section>
   <aside class="notes">
-    <p>Sans ces deux propriétés, Spring cherche les droits dans un claim « scope » et les préfixe par SCOPE_ : hasRole("ADMIN") échoue alors toujours, avec un 403 difficile à comprendre.</p>
-    <p>@PreAuthorize repose sur l'AOP de la séance 4 : Spring entoure le bean d'un proxy qui vérifie la règle avant d'appeler la méthode. Mêmes limites que @Transactional : un appel interne (this.delete()) contourne la vérification.</p>
-    <p>Créer un admin : pas par l'API (le rôle n'est jamais choisi par le client). Un UPDATE users SET role = 'ADMIN' dans la console H2, puis se reconnecter pour obtenir un jeton avec le nouveau rôle.</p>
+    <p>Sans les deux propriétés, Spring cherche les droits dans un claim « scope » et les préfixe par SCOPE_ : hasRole("ADMIN") échoue alors toujours, avec un 403 difficile à comprendre.</p>
+    <p>Pourquoi pas .requestMatchers(HttpMethod.DELETE, "/users/**").hasRole("ADMIN") ? Chacun doit pouvoir supprimer son propre compte : la règle devient « c'est son compte, ou c'est un administrateur », et le service lit le rôle dans le jeton (jwt.getClaimAsStringList("roles")).</p>
+    <p>@PreAuthorize : Spring entoure le bean d'un proxy qui vérifie la règle avant d'appeler la méthode (le mécanisme est détaillé au TP 8). Conséquence : un appel interne (this.delete()) contourne la vérification.</p>
+    <p>Créer un admin : pas par l'API (le rôle n'est jamais choisi par le client). Avec les données en mémoire, un bean CommandLineRunner inscrit un compte admin au démarrage s'il n'existe pas. Un compte qui change de rôle doit se reconnecter : l'ancien jeton garde l'ancien rôle.</p>
     <p>Choix à justifier en présentation : règles par URL (vue d'ensemble) ou par méthode (au plus près du métier). Les deux se défendent ; éviter de mélanger sans raison.</p>
   </aside>
 
-  <!-- ============ 24 · TESTS ============ -->
-  <section class="slide s-code dense">
+  <!-- ============ 24 · LA SUITE DU COURS ============ -->
+  <section class="slide s-content">
     <div class="bar"></div>
-    <div class="tag">04 · TESTS · SUITE DE LA SÉANCE 4</div>
-    <h3>Tester la sécurité, pas la contourner</h3>
-    <div class="win">
-      <div class="winbar">src/test/java/fr/cours/troc/trade/TradeSecurityTest.java</div>
-<pre style="font-size:11.5px;line-height:1.4;padding:10px 20px"><span class="an">@SpringBootTest</span>
-<span class="an">@AutoConfigureMockMvc</span>
-<span class="an">@ActiveProfiles</span>(<span class="kw">"test"</span>)
-<span class="an">@Transactional</span>
-<span class="kw">class</span> TradeSecurityTest {
-    <span class="an">@Autowired</span> MockMvc mvc;
-
-    <span class="an">@Test</span>
-    <span class="kw">void</span> withoutTokenGets401() <span class="kw">throws</span> Exception {
-<span class="good">        mvc.perform(get(<span class="kw">"/items"</span>)).andExpect(status().isUnauthorized());</span>
-    }
-
-    <span class="an">@Test</span>
-    <span class="kw">void</span> onlyRecipientCanAccept() <span class="kw">throws</span> Exception {
-        mvc.perform(post(<span class="kw">"/trades/1/accept"</span>)                <span class="cm">// troc 1 : destiné à bob (id 2)</span>
-<span class="good">               .with(jwt().jwt(j -&gt; j.subject(<span class="kw">"1"</span>))))       <span class="cm">// connecté en tant qu'alice (id 1)</span></span>
-           .andExpect(status().isForbidden());
-    }
-}</pre>
-    </div>
-    <div class="caption">jwt() fournit un jeton déjà validé. Boot 4 : dépendance de test <b>spring-boot-starter-security-test</b>.</div>
+    <div class="tag">04 · LA SUITE DU COURS</div>
+    <h3>La sécurité reste en place jusqu'au bout</h3>
+    <ul>
+      <li><b>TP 6 · Persistance</b> <span>le haché passe en base, findByUsername en requête dérivée</span></li>
+      <li><b>TP 6 · Console H2</b> <span>une route de plus à ouvrir, et frameOptions(sameOrigin())</span></li>
+      <li><b>TP 7 · Transactions</b> <span>seul le destinataire accepte : son id vient du jeton</span></li>
+      <li><b>TP 8 · AOP</b> <span>les traces peuvent dire qui a fait quoi</span></li>
+      <li class="hl"><b>TP 9 · Tests</b> <span>401 sans jeton et 403 font partie du contrat : ils se testent</span></li>
+    </ul>
     <div class="pageno">24</div>
   </section>
   <aside class="notes">
-    <p>Effet immédiat de la sécurité : les tests d'intégration MockMvc de la séance 4 répondent 401. Correction : ajouter .with(jwt().jwt(j -&gt; j.subject("…"))) aux requêtes. Les tests unitaires du service, eux, ne bougent pas : pas de Spring, pas de sécurité.</p>
-    <p>jwt() vient de SecurityMockMvcRequestPostProcessors (import statique). Il place directement un jeton décodé dans le SecurityContext, sans signature : on choisit le sub, et donc l'utilisateur, test par test. Pour les rôles : .authorities(new SimpleGrantedAuthority("ROLE_ADMIN")).</p>
-    <p>@WithMockUser, qu'on croise dans beaucoup de tutos, ne convient pas ici : il ne fournit pas un Jwt, et @AuthenticationPrincipal Jwt recevrait null.</p>
-    <p>Bon test d'intégration complet en bonus : inscription, POST /auth/token, extraction du jeton de la réponse, puis requête avec « Authorization: Bearer ». Il traverse le vrai encodeur et le vrai décodeur.</p>
-    <p>Ne pas désactiver la sécurité dans les tests « pour que ça passe » : le 401 et le 403 font partie du contrat de l'API, ils méritent leurs tests.</p>
+    <p>D'où le jalon de la séance 2 : le TP 5 est un prérequis de la séance 3, à terminer entre les séances si besoin. Les TP 6 à 9 n'ont qu'une version des consignes, qui suppose la sécurité en place.</p>
+    <p>Le prix payé au TP 5 (objets de requête et de réponse, identité passée aux services) rend la suite plus simple : le 403 « pas le destinataire » du TP 7 est fiable dès le départ, sans corps de requête à falsifier.</p>
+    <p>Question de journal de bord associée : « Qu'a coûté l'arrivée de la sécurité dans le code existant, et qu'a-t-elle facilité ensuite ? »</p>
   </aside>
 
   <!-- ============ 25 · POURQUOI UN JETON ============ -->
@@ -1054,7 +1051,7 @@ curl -i -H <span class="kw">"Authorization: Bearer $TOKEN"</span> -X POST localh
       <line class="sep" x1="0" y1="142" x2="800" y2="142"/>
 
       <text class="tk" x="0" y="168">À CHAQUE REQUÊTE</text>
-      <text class="t tbad" x="168" y="168" font-size="13">base + BCrypt (~100 ms)</text>
+      <text class="t tbad" x="168" y="168" font-size="13">compte + BCrypt (~100 ms)</text>
       <text class="t" x="384" y="168" font-size="13">lecture de la session</text>
       <text class="t" x="600" y="168" font-size="13">une signature vérifiée</text>
       <line class="sep" x1="0" y1="184" x2="800" y2="184"/>
@@ -1088,17 +1085,18 @@ curl -i -H <span class="kw">"Authorization: Bearer $TOKEN"</span> -X POST localh
     <h3>Ça ne marche pas : les suspects habituels</h3>
     <ul>
       <li><b>401 partout</b> <span>normal : tout est fermé, même GET /users</span></li>
-      <li><b>401 avec un jeton</b> <span>expiré, mal copié, ou « Bearer » oublié</span></li>
+      <li><b>401 avec un jeton</b> <span>expiré, mal copié, « Bearer » oublié, ou comptes perdus au redémarrage</span></li>
+      <li><b>401 vide au lieu d'un 409</b> <span>la route /error est protégée : l'ouvrir</span></li>
       <li><b>403 sur chaque POST</b> <span>CSRF encore actif : csrf.disable() oublié</span></li>
-      <li><b>Erreur au login</b> <span>secret de moins de 32 caractères : trop court pour HS256</span></li>
-      <li><b>hasRole toujours refusé</b> <span>propriétés authorities-claim-name oubliées</span></li>
+      <li><b>Secret trop court</b> <span>moins de 32 caractères, ou TROC_JWT_SECRET absente</span></li>
       <li class="hl"><b>Tuto avec .and()</b> <span>Spring Security 5 ou 6 : en 7, lambdas uniquement</span></li>
     </ul>
     <div class="pageno">26</div>
   </section>
   <aside class="notes">
     <p>Pour comprendre une décision de sécurité : logging.level.org.springframework.security=DEBUG dans application.properties affiche chaque filtre traversé et la raison d'un refus. Lire aussi l'en-tête WWW-Authenticate des réponses 401.</p>
-    <p>Autres pièges : console H2 blanche (frameOptions sameOrigin manquant) ; « There is no PasswordEncoder mapped for the id null » (haché inséré en base sans préfixe {bcrypt}) ; tests de la séance 4 en 401 (ajouter .with(jwt())).</p>
+    <p>Secret absent : Spring garde alors le texte ${TROC_JWT_SECRET} tel quel, trop court, d'où « The secret length must be at least 256 bits ».</p>
+    <p>Autres pièges : « There is no PasswordEncoder mapped for the id null » (mot de passe enregistré sans encode(), donc sans préfixe {bcrypt}) ; 403 sur son propre compte (identifiants comparés avec ==, ou subject texte comparé à un Long) ; passwordHash dans un JSON (une route renvoie encore l'entité User) ; hasRole toujours refusé avec le bonus 1 (propriétés authorities-claim-name oubliées, diapo 23).</p>
     <p>Tutoriels anciens, ce qui ne compile plus en Spring Security 7 : WebSecurityConfigurerAdapter (supprimé dès la version 6), authorizeRequests() (remplacé par authorizeHttpRequests), antMatchers et mvcMatchers (remplacés par requestMatchers), le chaînage .and(). Beaucoup de tutos JWT utilisent aussi une bibliothèque externe (jjwt) et un filtre écrit à la main : inutile, Spring Security sait vérifier les jetons lui-même.</p>
   </aside>
 
@@ -1123,14 +1121,14 @@ curl -i -H <span class="kw">"Authorization: Bearer $TOKEN"</span> -X POST localh
       </div>
       <div class="card">
         <div class="k">DANS LE PROJET</div>
-        <div class="v">POST /auth/token, Bearer partout ailleurs, l'id lu dans sub, des tests 401 / 403.</div>
+        <div class="v">POST /auth/token, Bearer partout ailleurs, l'id lu dans sub, 403 sur le compte d'un autre.</div>
       </div>
     </div>
     <div class="pageno">27</div>
   </section>
   <aside class="notes">
     <p>Synthèse avant de lancer le TP 5.</p>
-    <p>Pour la présentation finale, la sécurité coche plusieurs critères : choix technique à justifier (pourquoi un jeton, pourquoi HS256, quelle durée de vie), concept SQL (UNIQUE et son index), vulgarisation (401 vs 403, hacher vs chiffrer, encodé vs signé).</p>
+    <p>Pour la présentation finale, la sécurité coche plusieurs critères : choix technique à justifier (pourquoi un jeton, pourquoi HS256, quelle durée de vie), concept SQL à partir du TP 6 (UNIQUE sur username et son index), vulgarisation (401 vs 403, hacher vs chiffrer, encodé vs signé).</p>
     <p>Pour aller plus loin : la documentation de référence de Spring Security (docs.spring.io/spring-security/reference), sections « Servlet Applications » → « OAuth2 » → « Resource Server » → « JWT ».</p>
   </aside>
 
@@ -1146,10 +1144,10 @@ curl -i -H <span class="kw">"Authorization: Bearer $TOKEN"</span> -X POST localh
       </div>
       <div class="card">
         <div class="k">PARTIE 2 · MISE EN PLACE · OBLIGATOIRE</div>
-        <div class="v">Inscription avec BCrypt, <b>POST /auth/token</b> qui délivre un JWT, Bearer exigé partout ailleurs.<br><br>proposerId et userId disparaissent des corps : l'identité vient du jeton.</div>
+        <div class="v">Inscription avec BCrypt, <b>POST /auth/token</b> qui délivre un JWT, Bearer exigé partout ailleurs.<br><br>proposerId disparaît du corps : l'identité vient du jeton. Chacun ne modifie ou ne supprime que son compte (403).</div>
       </div>
     </div>
-    <div class="memo"><b>LES TESTS DU TP 9</b>Ils passent au rouge (401 partout) : les réparer avec <code>.with(jwt())</code>.</div>
+    <div class="memo"><b>PRÉREQUIS DE LA SÉANCE 3</b>La séance 3 part du TP 5 terminé : à finir entre les séances si besoin. Les données restent en mémoire jusqu'au TP 6.</div>
     <div class="pageno">28</div>
   </section>
   <aside class="notes">

@@ -144,17 +144,18 @@ Chaque lot est présenté (fichiers + message de commit) pour accord avant commi
 - [x] **3. Code de référence** : sécurité, tests, Bruno, configuration Render (30d2cf6).
 - [ ] **4. Diapos** : partie sécurité dans le deck de la séance 2, renvois dans les autres decks.
   - [x] Deck renommé `02-seance-2-configuration-rest-securite.html`, titre mis à jour.
-  - [x] Partie 04 « Qui appelle l'API ? » condensée de l'annexe (6 diapos) ; sommaire et déroulé
-    de séance (45 min de théorie).
+  - [x] Partie 04 « Qui appelle l'API ? » condensée de l'annexe (7 diapos, dont « Pourquoi un
+    jeton ? ») ; sommaire et déroulé de séance (35 min de théorie, partie 01 ramenée à 10 min).
   - [x] Diapo « Place aux TP 2 à 5 », jalon, EN AVANCE et checkpoint de fin de séance.
   - [x] Séance 1 : nouvelle question de journal de bord.
   - [x] Séance 3 : TP 5 prérequis, TP 6 (`password_hash`, console H2) et TP 7 (accept sans corps).
   - [x] Séance 4 : plus de TP 5 en avance, test d'intégration avec `jwt()`, 401 / 403.
   - [x] Renvois vers le nouveau nom du deck (plan du cours).
   - [ ] Relecture de la partie 04 par Simon (à tailler).
-  - [ ] Annexe `05-annexe-spring-security.html` : encore écrite pour une sécurité après la
-    séance 3 (prérequis « séances 1 à 3 », table `users`, `schema.sql`, `accept` avec `userId`,
-    tests de la séance 4). À réécrire pour le TP 5 en mémoire.
+  - [x] Annexe `05-annexe-spring-security.html` réécrite pour le TP 5 en mémoire : prérequis
+    TP 1 à 4, repository en mémoire, Mallory et `403` sur le compte d'un autre, `/error`, Bruno ;
+    la diapo des tests devient « la sécurité dans la suite du cours » (TP 6 à 9), les rôles sont
+    présentés comme le bonus 1.
 - [ ] **5. Sujets bonus** : `doc/tp/sujets-bonus.md` et ses renvois. En attente de la validation
   des candidats de [`sujets-bonus-en-attente.md`](sujets-bonus-en-attente.md).
 - [ ] **6. PDF** : régénération (séance 2, TP, fiches), après la relecture du deck par Simon.

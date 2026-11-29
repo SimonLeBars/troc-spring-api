@@ -205,7 +205,7 @@
     <div class="pageno">01</div>
   </section>
   <aside class="notes">
-    <p>Accueil. Déroulé : 45 min de théorie d'un seul bloc (configuration, REST, la transition vers les trocs, puis la sécurité), pause, TP 2 à 5 enchaînés sans checkpoint intermédiaire, checkpoint de fin de séance. Rythme indicatif : les groupes en avance continuent sur les TP suivants.</p>
+    <p>Accueil. Déroulé : 35 min de théorie d'un seul bloc (configuration, REST, la transition vers les trocs, puis la sécurité), pause, TP 2 à 5 enchaînés sans checkpoint intermédiaire, checkpoint de fin de séance. Rythme indicatif : les groupes en avance continuent sur les TP suivants.</p>
     <p>Jalon de fin de séance : TP 2 à 5. Le TP 5 est un prérequis de la séance 3 : à terminer entre les séances s'il ne l'est pas.</p>
     <p>Avant de commencer : faire lever la main aux groupes dont GET / POST /users ne tourne pas encore. Ils terminent d'abord la mise en place du TP 1, c'est la base commune.</p>
   </aside>
@@ -233,10 +233,10 @@
   <!-- ============ 03 · SOMMAIRE ============ -->
   <section class="slide s-content">
     <div class="bar"></div>
-    <div class="tag">SOMMAIRE · 45 MIN DE THÉORIE</div>
+    <div class="tag">SOMMAIRE · 35 MIN DE THÉORIE</div>
     <h3>Au programme</h3>
     <ul>
-      <li><b>01 · Externaliser la configuration</b> <span>valeurs en dur, fichier, @Value, sources</span><span class="dur">20 min</span></li>
+      <li><b>01 · Externaliser la configuration</b> <span>valeurs en dur, fichier, @Value, sources</span><span class="dur">10 min</span></li>
       <li><b>02 · REST : vos réflexes, en Spring</b> <span>rappel express, annotations, codes de statut</span><span class="dur">10 min</span></li>
       <li><b>03 · Vers les trocs</b> <span>proposer un troc, requête ≠ entité</span><span class="dur">5 min</span></li>
       <li><b>04 · Qui appelle l'API ?</b> <span>authentification, 401 et 403, jeton JWT</span><span class="dur">10 min</span></li>
@@ -251,7 +251,7 @@
 
   <!-- ============ 04 · SECTION 01 ============ -->
   <section class="slide s-section">
-    <div class="tag">PARTIE 01 · 20 MIN</div>
+    <div class="tag">PARTIE 01 · 10 MIN</div>
     <div class="num">01</div>
     <div>
       <h2>Externaliser la configuration</h2>
@@ -265,7 +265,7 @@
     <div class="pageno">04</div>
   </section>
   <aside class="notes">
-    <p>Environ 20 minutes sur cette partie : c'est la vraie nouveauté du jour. La partie REST n'est qu'un rappel suivi de son équivalent Spring (10 minutes).</p>
+    <p>Environ 10 minutes sur cette partie : c'est la vraie nouveauté du jour, le TP 3 en donne le détail. La partie REST n'est qu'un rappel suivi de son équivalent Spring (10 minutes).</p>
   </aside>
 
   <!-- ============ 05 · VALEUR EN DUR ============ -->
@@ -705,6 +705,7 @@ server.port=8080
         <div>Aujourd'hui, n'importe qui peut être Bob</div>
         <div>Authentification et autorisation</div>
         <div>Se connecter une fois, présenter un jeton ensuite</div>
+        <div>Pourquoi un jeton ?</div>
         <div>L'objectif du TP 5</div>
       </div>
     </div>
@@ -854,7 +855,63 @@ curl -X POST localhost:8080/auth/token \
     <p>Encore de l'IoC : on ne réécrit pas la chaîne, on fournit des beans (UserDetailsService, PasswordEncoder, JwtEncoder, JwtDecoder, SecurityFilterChain) que Spring branche aux bons endroits.</p>
   </aside>
 
-  <!-- ============ 22 · ANATOMIE D'UN JWT ============ -->
+  <!-- ============ 22 · POURQUOI UN JETON ============ -->
+  <section class="slide s-diagram">
+    <div class="bar"></div>
+    <div class="tag">04 · CHOISIR</div>
+    <h3>Pourquoi un jeton plutôt que Basic ou une session ?</h3>
+    <svg viewBox="0 0 800 268" role="img" aria-label="Comparaison de trois modes d'authentification : HTTP Basic, session avec cookie, jeton JWT, retenu pour le cours">
+      <rect class="box-strong" x="160" y="0" width="200" height="38" rx="4"/>
+      <text class="t tb" x="260" y="24" text-anchor="middle">HTTP Basic</text>
+      <rect class="box-strong" x="376" y="0" width="200" height="38" rx="4"/>
+      <text class="t tb" x="476" y="24" text-anchor="middle">Session + cookie</text>
+      <rect class="box-accent" x="592" y="0" width="208" height="38" rx="4"/>
+      <text class="t tb tw" x="696" y="24" text-anchor="middle">Jeton JWT · le cours</text>
+
+      <text class="tk" x="0" y="66">LE CLIENT ENVOIE</text>
+      <text class="t" x="168" y="66" font-size="13">login + mot de passe,</text>
+      <text class="t tbad" x="168" y="84" font-size="13">à chaque requête</text>
+      <text class="t" x="384" y="66" font-size="13">un cookie, après un</text>
+      <text class="t" x="384" y="84" font-size="13">formulaire de login</text>
+      <text class="t" x="600" y="66" font-size="13">un jeton signé, obtenu</text>
+      <text class="t" x="600" y="84" font-size="13">une fois au login</text>
+      <line class="sep" x1="0" y1="100" x2="800" y2="100"/>
+
+      <text class="tk" x="0" y="126">LE SERVEUR GARDE</text>
+      <text class="t" x="168" y="126" font-size="13">rien</text>
+      <text class="t" x="384" y="126" font-size="13">la session en mémoire</text>
+      <text class="t" x="600" y="126" font-size="13">rien : le jeton se suffit</text>
+      <line class="sep" x1="0" y1="142" x2="800" y2="142"/>
+
+      <text class="tk" x="0" y="168">À CHAQUE REQUÊTE</text>
+      <text class="t tbad" x="168" y="168" font-size="13">compte + BCrypt (~100 ms)</text>
+      <text class="t" x="384" y="168" font-size="13">lecture de la session</text>
+      <text class="t" x="600" y="168" font-size="13">une signature vérifiée</text>
+      <line class="sep" x1="0" y1="184" x2="800" y2="184"/>
+
+      <text class="tk" x="0" y="210">LA LIMITE</text>
+      <text class="t" x="168" y="210" font-size="13">mot de passe exposé</text>
+      <text class="t" x="168" y="228" font-size="13">dans chaque requête</text>
+      <text class="t" x="384" y="210" font-size="13">CSRF à gérer, peu adapté</text>
+      <text class="t" x="384" y="228" font-size="13">à une API sans navigateur</text>
+      <text class="t" x="600" y="210" font-size="13">non révocable avant</text>
+      <text class="t" x="600" y="228" font-size="13">expiration : durée courte</text>
+      <line class="sep" x1="0" y1="244" x2="800" y2="244"/>
+      <text class="t tm" x="168" y="264">historique : curl -u …</text>
+      <text class="t tm" x="384" y="264">sites rendus côté serveur</text>
+      <text class="t tm" x="600" y="264">API + front Angular, mobile</text>
+    </svg>
+    <div class="caption">Un bon sujet pour l'oral : <b>pourquoi pas Basic ?</b> Le mot de passe et BCrypt ne servent qu'une fois, le reste est signé et expire.</div>
+    <div class="pageno">22</div>
+  </section>
+  <aside class="notes">
+    <p>HTTP Basic : le plus simple à mettre en place, mais le mot de passe voyage dans chaque requête (en Base64, donc lisible sans HTTPS) et risque de finir dans des journaux, des proxys, l'historique du terminal. Le client doit le conserver ; aucune expiration, aucune déconnexion. Et BCrypt, lent exprès, tourne à chaque appel : un attaquant peut s'en servir pour saturer le serveur.</p>
+    <p>Session : le modèle classique des sites web. Le cookie part automatiquement avec chaque requête du navigateur, d'où le besoin de la protection CSRF. Le serveur garde un état, ce qui complique le passage à plusieurs instances.</p>
+    <p>JWT : le serveur ne garde rien et vérifie une signature. Limite principale : un jeton volé reste valable jusqu'à expiration. Parades : durée courte, HTTPS, ne jamais le journaliser, et un refresh token pour les applications réelles.</p>
+    <p>Pour aller plus loin : déléguer complètement l'authentification à un serveur d'autorisation (Keycloak, ou Spring Authorization Server, intégré à Spring Security 7). L'API ne fait alors que vérifier les jetons, exactement comme ici.</p>
+  </aside>
+
+  <!-- ============ 23 · ANATOMIE D'UN JWT ============ -->
   <section class="slide s-code compare">
     <div class="bar"></div>
     <div class="tag">04 · LE JETON</div>
@@ -897,7 +954,7 @@ curl -X POST localhost:8080/auth/token \
       </div>
     </div>
     <div class="caption"><b>Encodé, pas chiffré</b> : tout le monde peut le lire. Modifier un seul caractère casse la signature : <b>401</b>.</div>
-    <div class="pageno">22</div>
+    <div class="pageno">23</div>
   </section>
   <aside class="notes">
     <p>Ce jeton est réel, signé avec la clé de dev de l'annexe Spring Security. Le coller dans un décodeur JWT en ligne permet de vérifier son contenu et sa signature : bonne démonstration en direct, c'est aussi l'étape 4 de l'expérimentation du TP 5.</p>
@@ -905,7 +962,7 @@ curl -X POST localhost:8080/auth/token \
     <p>Conséquence : ne jamais mettre dans un jeton une information qui ne doit pas être lue (mot de passe, données personnelles). Le jeton est une carte d'identité, pas un coffre-fort.</p>
   </aside>
 
-  <!-- ============ 23 · OBJECTIF DU TP 5 ============ -->
+  <!-- ============ 24 · OBJECTIF DU TP 5 ============ -->
   <section class="slide s-content compact">
     <div class="bar"></div>
     <div class="tag">04 · OBJECTIF DU TP 5</div>
@@ -918,7 +975,7 @@ curl -X POST localhost:8080/auth/token \
       <li class="hl"><b>POST /trades</b> <span>le proposeur est lu dans le jeton : proposerId disparaît du corps</span></li>
     </ul>
     <div class="memo"><b>SÉCURISÉ PAR DÉFAUT</b>Ajouter le starter seul ferme tout : 401 partout, même sur GET /users. On rouvre ensuite explicitement ce qui doit l'être.<br><b>EN MÉMOIRE</b>Les comptes restent dans le repository en mémoire ; ils passeront en base au TP 6.</div>
-    <div class="pageno">23</div>
+    <div class="pageno">24</div>
   </section>
   <aside class="notes">
     <p>Le TP 5 peut commencer dès le TP 2 terminé, en parallèle des TP 3 et 4 : inscription et connexion ne touchent que les utilisateurs ; seul le branchement du proposeur dans POST /trades attend le TP 4.</p>
@@ -926,7 +983,7 @@ curl -X POST localhost:8080/auth/token \
     <p>Dépendances : spring-boot-starter-security et spring-boot-starter-security-oauth2-resource-server. Les tutoriels Boot 3 écrivent spring-boot-starter-oauth2-resource-server, un nom qui n'existe plus avec Boot 4 : piège fréquent.</p>
   </aside>
 
-  <!-- ============ 24 · TP 2 À 5 ============ -->
+  <!-- ============ 25 · TP 2 À 5 ============ -->
   <section class="slide s-close">
     <div class="bar"></div>
     <div class="tag">02-tp2 &nbsp;·&nbsp; 03-tp3 &nbsp;·&nbsp; 04-tp4 &nbsp;·&nbsp; 05-tp5-securite-authentification.md</div>
@@ -950,11 +1007,11 @@ curl -X POST localhost:8080/auth/token \
       </div>
     </div>
     <div class="memo"><b>À VÉRIFIER</b>Chaque endpoint avec Bruno ou curl -i : le bon code, pas seulement le bon JSON (409 du TP 4 : TROC_TRADE_MAXPENDING=1).<br><b>JALON</b>TP 2 à 5 : le TP 5 est un prérequis de la séance 3.<br><b>EN AVANCE ?</b>@RestControllerAdvice, @Valid, annexe 1 (bouton Authorize), puis TP 6. <b>FIN</b>Checkpoint et journal de bord.</div>
-    <div class="pageno">24</div>
+    <div class="pageno">25</div>
   </section>
   <aside class="notes">
     <p>Rappel oral : dans chaque TP, l'expérimentation est facultative (ses questions d'entrée disent si on peut la sauter), la mise en place obligatoire.</p>
-    <p>Diapo projetée pendant tout le temps de TP, jusqu'au checkpoint de fin de séance. Pas de checkpoint intermédiaire : les groupes enchaînent les quatre TP à leur rythme. Durée indicative : environ 2 h 35 pour les quatre (225 min moins la théorie, la pause et le checkpoint final) ; le TP 5 seul demande environ 2 h, d'où l'intérêt de le mener en parallèle.</p>
+    <p>Diapo projetée pendant tout le temps de TP, jusqu'au checkpoint de fin de séance. Pas de checkpoint intermédiaire : les groupes enchaînent les quatre TP à leur rythme. Durée indicative : environ 2 h 45 pour les quatre (225 min moins la théorie, la pause et le checkpoint final) ; le TP 5 seul demande environ 2 h, d'où l'intérêt de le mener en parallèle.</p>
     <p>Repère de rythme en circulant entre les groupes : TP 2 terminé au premier tiers du temps de TP, puis TP 3-4 et TP 5 menés en parallèle. Un groupe encore sur le TP 2 au premier tiers passe directement aux mises en place, sans les expérimentations.</p>
     <p>Le détail des endpoints attendus (verbes, chemins, codes) est dans les supports de TP. Le CRUD y est moins guidé qu'en séance 1 : les étudiants savent ce qu'est un CRUD, ils cherchent seulement comment l'écrire en Spring.</p>
     <p>Suggestion d'organisation pour les groupes de 4 (détail dans 00-organisation-des-tp.md) : binôme A sur user/ au TP 2, puis TP 3 et TP 4 ; binôme B sur item/ au TP 2, puis TP 5 (inscription, jetons, routes protégées). Les deux binômes se retrouvent pour brancher le proposeur du jeton dans POST /trades. Au TP 4, le TradeService dépend de UserService (ou UserRepository) et de ItemService : la dépendance entre fonctionnalités annoncée en séance 1 devient réelle.</p>
@@ -962,7 +1019,7 @@ curl -X POST localhost:8080/auth/token \
     <p>Bonus pour les groupes en avance : @RestControllerAdvice, puis @Valid. L'annexe 1 (OpenAPI) devient faisable dès cette séance : ouvrir les routes de springdoc dans la SecurityFilterChain et ajouter le bouton Authorize.</p>
   </aside>
 
-  <!-- ============ 25 · SYNTHÈSE ============ -->
+  <!-- ============ 26 · SYNTHÈSE ============ -->
   <section class="slide s-close">
     <div class="bar"></div>
     <div class="tag">CHECKPOINT · FIN DE SÉANCE</div>
@@ -986,7 +1043,7 @@ curl -X POST localhost:8080/auth/token \
       </div>
     </div>
     <div class="memo"><b>OBJECTIF DU JOUR</b>CRUD users et items, POST /trades, règles dans application.properties, routes protégées par jeton.<br><b>SÉANCE 3</b>Une vraie base H2 (comptes compris), et le troc exécuté en tout-ou-rien. Le TP 5 doit être terminé.</div>
-    <div class="pageno">25</div>
+    <div class="pageno">26</div>
   </section>
   <aside class="notes">
     <p>Checkpoint de fin de séance (5 à 10 min) : bilan collectif appuyé sur cette synthèse. Faire remonter les blocages rencontrés (la diapo des pièges courants sert de grille), et poser la question du TP 2 : on supprime un utilisateur qui possède des objets, que deviennent ses objets ? Pour le TP 5 : faire lever la main aux groupes qui ne l'ont pas terminé, rappeler qu'il est un prérequis de la séance 3.</p>
