@@ -393,7 +393,7 @@ Lancez l'application avec `TROC_JWT_SECRET`. Puis, dans Bruno :
 - [ ] La clé n'est écrite dans aucun fichier versionné.
 - [ ] Dans Bruno, toutes les requêtes passent après une seule connexion.
 
-> **Question pour le checkpoint** : Mallory, connectée avec **son** jeton, peut encore créer des objets au nom de Bob (`ownerId` dans le corps de `POST /items`), ou supprimer ceux de Bob. Est-ce un problème d'authentification ou d'autorisation ? Le bonus 2 le corrige.
+> **Question de réflexion** : Mallory, connectée avec **son** jeton, peut encore créer des objets au nom de Bob (`ownerId` dans le corps de `POST /items`), ou supprimer ceux de Bob. Est-ce un problème d'authentification ou d'autorisation ? Le bonus 2 le corrige.
 
 ## Erreurs fréquentes
 

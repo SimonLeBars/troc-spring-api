@@ -299,7 +299,7 @@ Dans Bruno, créez une requête pour chaque endpoint, dans des dossiers **Utilis
 - [ ] `GET /items` (sans paramètre) et `GET /items?ownerId=1` répondent tous les deux.
 - [ ] Aucun contrôleur ne contient de `if` sur les données : les règles sont dans les services.
 
-> **Question pour le checkpoint** : on supprime un utilisateur qui possède des objets. Que deviennent ses objets ? Ici, rien : ils restent, avec un `ownerId` qui ne désigne plus personne. Au TP 6, la base de données refusera cette suppression grâce à une **clé étrangère**.
+> **Question de réflexion** : on supprime un utilisateur qui possède des objets. Que deviennent ses objets ? Ici, rien : ils restent, avec un `ownerId` qui ne désigne plus personne. Au TP 6, la base de données refusera cette suppression grâce à une **clé étrangère**.
 
 ## Erreurs fréquentes
 
