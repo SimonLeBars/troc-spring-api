@@ -362,7 +362,7 @@ Spring dit précisément ce qui manque : `ItemService` demande un `UserRepositor
 - [ ] Aucun `new` d'un repository ou d'un service dans `fr.cours.troc` (cherchez avec `Ctrl+Shift+F`).
 - [ ] Les services ne mentionnent que les interfaces `UserRepository` et `ItemRepository`.
 - [ ] Le package `sandbox` a été supprimé.
-- [ ] Question pour le checkpoint : si le client redemandait l'évolution 2 (un stockage avec traces), quels fichiers faudrait-il modifier ?
+- [ ] Question de réflexion : si le client redemandait l'évolution 2 (un stockage avec traces), quels fichiers faudrait-il modifier ?
 
 ## Erreurs fréquentes
 

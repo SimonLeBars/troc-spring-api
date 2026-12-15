@@ -236,7 +236,7 @@ La base refuse (« Referential integrity constraint violation »). Faites de mê
 - [ ] La console H2 refuse un objet pour un utilisateur inexistant, et une quantité négative.
 - [ ] Un deuxième objet « tomates » pour Alice répond `409`, pas `500` ; modifier seulement la quantité des tomates fonctionne toujours.
 - [ ] `DELETE /users/1` sur Alice, qui possède des objets, répond selon votre choix (pas `500`), justifié dans un commentaire.
-- [ ] Les services n'ont (presque) pas changé : si vous avez dû beaucoup les modifier, c'est un bon sujet pour le checkpoint.
+- [ ] Les services n'ont (presque) pas changé : si vous avez dû beaucoup les modifier, demandez-vous pourquoi.
 
 > L'expérience `max-per-user` du TP 3 (trois fois le même `POST /items` pour Alice) répond maintenant `409` dès la deuxième fois, pour une autre raison : changez le nom de l'objet entre deux exécutions pour la refaire.
 
