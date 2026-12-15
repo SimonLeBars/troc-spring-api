@@ -4,7 +4,11 @@
 
 Le projet noté est **l'API de troc construite au fil des TP**, dans le dépôt de votre groupe : la **mise en place des TP 1 à 9** est attendue, toutes les listes de vérification cochées. La séance 5 sert à la terminer et à l'enrichir.
 
-Chaque groupe choisit un **thème** pour son troc. Exemple : **des fruits et légumes entre voisins**. Plusieurs habitants cultivent eux-mêmes leurs fruits et légumes, et l'application leur sert à échanger leurs excédents contre des produits qu'ils n'ont pas, ou peu. Adapter le code au thème est **libre et valorisé** (une unité par produit, une catégorie, une recherche « qui a des courgettes ? »…).
+Chaque groupe choisit le **thème** de son troc. Adapter le code au thème est **libre et valorisé**.
+
+> **Exemple de thème (à ne pas reprendre tel quel) : des fruits et légumes entre voisins**
+>
+> Plusieurs habitants cultivent eux-mêmes leurs fruits et légumes, et l'application leur sert à échanger leurs excédents contre des produits qu'ils n'ont pas, ou peu. Dans le code, cela peut donner une unité par produit, une catégorie, une recherche « qui a des courgettes ? »…
 
 L'application doit :
 
