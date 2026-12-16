@@ -41,16 +41,14 @@ L'application doit :
 
 ## Notation
 
-Compétences évaluées : **CG1** comprendre, analyser, synthétiser un problème complexe ; **CG3** concevoir et réaliser des systèmes ; **CG9** communiquer.
+Deux blocs de compétences sont évalués. Chacun est **validé** ou **non validé** ; un bloc validé reçoit un grade de **A** (excellent) à **D** (satisfaisant), selon le nombre de critères atteints et les éléments valorisés.
 
-| CG1 + CG3 | Description |
+| BC05 — Produire | Description |
 |---|---|
-| **(+)** dépasse les exigences | L'application est fonctionnelle et au moins **5 des 6 critères** sont atteints (les éléments valorisés peuvent compenser le critère manquant) : **1.** fonctionnel : socle en place, `./mvnw verify` passe ; **2.** Spring : injection par constructeur, couches, configuration externalisée, aspect, aucune donnée conservée dans les beans ; **3.** SQL : clés primaires et étrangères, contraintes, transaction là où il le faut, index justifiés ; **4.** REST et sécurité : verbes, URL de ressources, paramètres de chemin et de requête, codes de statut, DTO, `401` et `403` ; **5.** tests imposés au vert ; **6.** dépôt : historique de commit structuré, code propre sans secret ni code d'expérimentation. |
-| **(=)** atteint | Fonctionnelle, mais ne respecte pas tous les concepts Spring, SQL, REST et sécurité, et/ou tests imposés incomplets, et/ou dépôt perfectible. |
-| **(-)** non atteint | Le socle n'est pas entièrement implémenté, ou `main` ne compile pas ou ses tests échouent, ou la majorité des concepts du cours n'est pas respectée. |
+| **Validé** si | `main` compile, `./mvnw verify` passe et les concepts abordés par les TP 1 à 9 sont implémentés, en suivant les principes de Spring Boot : **1.** Spring : injection par constructeur, couches, configuration externalisée, aspect, aucune donnée conservée dans les beans ; **2.** SQL : clés primaires et étrangères, contraintes, transaction là où il le faut, index justifiés ; **3.** REST et sécurité : verbes, URL de ressources, paramètres de chemin et de requête, codes de statut, DTO, `401` et `403` ; **4.** tests imposés au vert. |
+| **Non validé** si | Des concepts abordés par les TP 1 à 9 ne sont pas implémentés, ou `main` ne compile pas ou ses tests échouent, ou la majorité des concepts du cours n'est pas respectée. |
 
-| CG9 | Description |
+| BC02 — Contribuer activement à un collectif | Description |
 |---|---|
-| **(+)** dépasse les exigences | Soutenance et support très clairs, choix techniques détaillés et justifiés, schémas. Démonstration visuelle, compréhensible sans connaître Spring. Chaque membre sait expliquer le code, y compris celui qu'il n'a pas écrit. |
-| **(=)** atteint | Claire, mais perfectible : support, expression orale, démonstration ou réponses aux questions. |
-| **(-)** non atteint | Soutenance confuse ou sans support, pas de démonstration, ou démonstration ni préparée ni répétée. |
+| **Validé** si | Le dépôt montre un travail d'équipe sur un code de qualité : historique de commit structuré, contributions de chaque membre, code propre sans secret ni code d'expérimentation. La soutenance est claire, avec un support et une démonstration préparée ; chaque membre sait expliquer le code, y compris celui qu'il n'a pas écrit, et justifier les choix techniques du groupe. |
+| **Non validé** si | Le dépôt ne reflète pas un travail collectif (un seul contributeur, historique illisible, secret versionné), ou la soutenance est confuse, sans support ni démonstration, ou un membre est incapable d'expliquer le code du groupe. |
